@@ -83,6 +83,10 @@
   .side-act[aria-pressed="true"] svg{opacity:1}
   .side-foot{padding:12px 8px 0;font-size:11.5px;line-height:17px;color:var(--mut);cursor:pointer;border-radius:6px}
   .side-foot:hover{color:var(--ink-2)}
+  .side-links{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+  .side-links a{display:flex;align-items:center;gap:8px;height:30px;color:var(--mut);font-size:12.5px;text-decoration:none;border-radius:var(--r-sm);padding:0 6px;transition:background-color .14s var(--ease),color .14s var(--ease)}
+  .side-links a:hover{background:var(--raised);color:var(--ink-2)}
+  .side-links a svg{width:14px;height:14px;flex:none;opacity:.7}
 
   .main{padding:20px 28px 40px;min-width:0;max-width:1320px;width:100%}
   .topbar{display:flex;align-items:center;gap:12px;min-height:40px;margin-bottom:16px;flex-wrap:wrap}
@@ -140,6 +144,8 @@
   .tabs{display:inline-flex;gap:2px;background:var(--raised);border-radius:8px;padding:2px}
   .tabs button{font:inherit;font-size:12.5px;border:0;background:transparent;color:var(--ink-2);padding:5px 11px;border-radius:6px;cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease)}
   .tabs button.on{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:var(--shadow)}
+  .tabs.fill{display:flex;width:100%}
+  .tabs.fill button{flex:1;padding:8px 10px;font-size:13px}
 
   .chip{font:inherit;font-size:12.5px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:5px 11px;cursor:pointer;transition:background-color .14s,color .14s,border-color .14s}
   .chip:hover{background:var(--raised)}
@@ -679,6 +685,20 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
       <span>隐私遮罩</span>
     </button>
+    <div class="side-links">
+      <a href="https://sunanang.github.io/jiadi/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        项目官网
+      </a>
+      <a href="https://www.lndo.top/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        个人主页
+      </a>
+      <a href="https://www.lndo.top/support" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        支持作者
+      </a>
+    </div>
     <div class="side-foot" id="sideFoot">家庭共享账本<br><span id="sideStat">尚未载入</span></div>
   </aside>
 
@@ -765,7 +785,8 @@ const SEED_ACCOUNTS = [
   { id:'a9',  name:'债券基金',        cat:'投资',   member:'配偶', amount:168000, prev:166500, date:'2026-11-05', opened:'2022-08-19', due:'',          note:'',         inNet:true, remind:true,  months:39 },
   { id:'a10', name:'公积金账户',      cat:'投资',   member:'我',   amount:124000, prev:121000, date:'2026-11-05', opened:'2016-07-05', due:'',          note:'提取需满条件', inNet:true, remind:false, months:112 },
   { id:'a11', name:'教育金定投',      cat:'投资',   member:'长子', amount:71658,  prev:69400,  date:'2026-11-05', opened:'2024-09-01', due:'2036-09-01', note:'每月 2,000', inNet:true, remind:true, months:26 },
-  { id:'a12', name:'自住房',          cat:'固定资产', member:'共同', amount:811845, prev:811845, date:'2025-12-05', opened:'2015-05-20', due:'',        note:'按买入价，未重估', inNet:true, remind:false, months:12, stale:true },
+  { id:'a12', name:'自住房',          cat:'固定资产', member:'共同', amount:811845, prev:811845, date:'2025-12-05', opened:'2015-05-20', due:'',        note:'按买入价，未重估', inNet:true, remind:false, months:12, stale:true,
+    physical:true, physCat:'home', physMode:'flat', physRate:0, cost:811845, costDate:'2015-05-20' },
   { id:'a13', name:'建行房贷',        cat:'负债',   member:'共同', amount:780000, prev:783000, date:'2026-11-05', opened:'2015-06-20', due:'2039-06-20', note:'等额本息', inNet:true, remind:true,  months:114, isDebt:true },
   { id:'a14', name:'信用卡分期',      cat:'负债',   member:'我',   amount:70000,  prev:71000,  date:'2026-11-05', opened:'2026-02-10', due:'2027-01-10', note:'12 期',    inNet:true, remind:true,  months:9, isDebt:true }
 ];
@@ -786,12 +807,46 @@ function todayStr(){
 const clone = o => JSON.parse(JSON.stringify(o));
 const DB_KEY = 'jiadi.data.v1';
 let storageRaw = null, lastGoodState = null, storageError = '';
-function dataState(){ return {v:1, accounts:ACCOUNTS, members:MEMBERS, archived:ARCHIVED, snapshots:getSnapshots(), ...(GOAL ? {goal:GOAL} : {})}; }
+function dataState(){ return {v:1, accounts:ACCOUNTS, members:MEMBERS, archived:ARCHIVED, snapshots:getSnapshots(), physCatalog:PHYS_CATALOG, ...(GOAL ? {goal:GOAL} : {})}; }
 function restoreState(o){
   ACCOUNTS = clone(o.accounts); MEMBERS = clone(o.members); ARCHIVED = clone(o.archived); setSnapshots(clone(o.snapshots));
   GOAL = o.goal ? clone(o.goal) : null;
+  PHYS_CATALOG = clone(o.physCatalog && o.physCatalog.length ? o.physCatalog : (window.JIADI_DOMAIN.defaultPhysCatalog?.() || []));
 }
-function clearCheckin(){ S.checkin = {step:1, values:Object.create(null), jumpsOk:false, date:todayStr()}; }
+const CHECKIN_DONE_KEY = 'jiadi.checkin.done';
+function clearCheckinDone(){ try{ sessionStorage.removeItem(CHECKIN_DONE_KEY); }catch{} }
+function persistCheckinDone(){
+  try{
+    if(!S.checkin?.result || !S.checkin?.undo) return;
+    const rev = SHARED ? String(SHARED.revision) : String(storageRaw||'');
+    sessionStorage.setItem(CHECKIN_DONE_KEY, JSON.stringify({result:S.checkin.result, undo:S.checkin.undo, rev}));
+  }catch{}
+}
+function tryRestoreCheckinDone(){
+  try{
+    const raw = sessionStorage.getItem(CHECKIN_DONE_KEY);
+    if(!raw) return false;
+    const o = JSON.parse(raw);
+    const rev = SHARED ? String(SHARED.revision) : String(storageRaw||'');
+    if(!o?.result || !o?.undo || o.rev!==rev){ clearCheckinDone(); return false; }
+    /* 账本已被别处改过：撤销基线失效，清掉以免完成页撒谎 */
+    if(JSON.stringify(dataState())!==o.undo.after){ clearCheckinDone(); return false; }
+    S.checkin.step=3;
+    S.checkin.result=o.result;
+    S.checkin.undo=o.undo;
+    S.checkin.forceNew=false;
+    return true;
+  }catch{ clearCheckinDone(); return false; }
+}
+function clearCheckin(){
+  S.checkin = {step:1, values:Object.create(null), jumpsOk:false, date:todayStr(), showPhysPending:false, physPendingAutoOpened:false, physChecked:Object.create(null), forceNew:false, result:null, undo:null};
+  clearCheckinDone();
+}
+function startNewCheckin(){
+  clearCheckin();
+  S.checkin.forceNew = true; /* 本月已有快照时也进入录入，而不是落在「已盘点」页 */
+  try{ window.jiadiClearDraft?.(); }catch{}
+}
 function resetTrendRange(){ S.trend.from=0; S.trend.to=Number.MAX_SAFE_INTEGER; }
 
 const SHARED = window.JIADI_SHARED || null;
@@ -804,12 +859,12 @@ function loadDB(){
     return normalizeData(JSON.parse(storageRaw));
   }catch(e){
     STORE_OK = false; storageError = '读取本地账本失败，原始数据未覆盖：' + e.message;
-    return {accounts:[], members:[], archived:[], snapshots:[]};
+    return {accounts:[], members:[], archived:[], snapshots:[], physCatalog: window.JIADI_DOMAIN?.defaultPhysCatalog?.() || []};
   }
 }
 async function saveDB({replaceUnreadable=false,clearLogs=false,reason=''}={}){
   if(savingDB){toast("正在保存，请稍候");return false;}
-  if(uncertainSave){if(lastGoodState)restoreState(lastGoodState);closeDrawer();renderCurrent();toast('上次保存结果未确认，请先刷新共享账本');return false;}
+  if(uncertainSave){if(lastGoodState)restoreState(lastGoodState);closeDrawer();renderCurrent();toast('上次保存结果未确认，请先点「刷新共享账本」核对');return false;}
   savingDB=true;window.JIADI_BUSY=true;document.body.classList.add("saving-ledger");
   try{
     if(storageError && !replaceUnreadable) throw new Error('原始数据读取失败，请先下载原始数据，再通过导入、恢复演示或清空明确替换');
@@ -824,7 +879,21 @@ async function saveDB({replaceUnreadable=false,clearLogs=false,reason=''}={}){
     if(lastGoodState) restoreState(lastGoodState);
     STORE_OK = false;
     closeDrawer(); renderCurrent();
-    if(e.uncertain){uncertainSave=true;toast(e.message);}
+    if(e.uncertain){
+      uncertainSave=true;
+      toast(e.message);
+      /* 立刻对账：若服务端其实已写入，拉真源清掉双真相；有未完成盘点则只提示手动刷新 */
+      if(SHARED?.request){
+        SHARED.request('/api/ledger',{headers:{'X-Jiadi-Background':'1'}}).then(result=>{
+          if(String(result.revision)===String(SHARED.revision)) return;
+          if(window.jiadiHasDraft?.()){ toast('服务端账本已更新；请先处理当前输入，再点「刷新共享账本」'); return; }
+          window.jiadiApplyRemote(result);
+          SHARED.revision=result.revision; SHARED.ledger=result.ledger; SHARED.logs=result.logs;
+          uncertainSave=false;
+          toast('已与共享账本对账完成');
+        }).catch(()=>{});
+      }
+    }
     else toast('保存失败，账本改动未生效：' + e.message);
     return false;
   }finally{savingDB=false;window.JIADI_BUSY=false;document.body.classList.remove('saving-ledger');}
@@ -836,10 +905,12 @@ let ACCOUNTS = _db ? _db.accounts : [];
 let MEMBERS  = _db ? _db.members : [];
 let ARCHIVED = _db ? _db.archived : [];
 let GOAL = _db && _db.goal ? _db.goal : null;   // 净值目标 {year, amount}，存进账本，跨设备共享
+let PHYS_CATALOG = _db && _db.physCatalog ? clone(_db.physCatalog) : (window.JIADI_DOMAIN?.defaultPhysCatalog?.() || []);
 async function resetDB(){
   ACCOUNTS = SEED_ACCOUNTS.map(a=>Object.assign({},a));
   _snapCache = seedSnapshots();
   GOAL = null;                                   // 演示数据不带目标
+  PHYS_CATALOG = window.JIADI_DOMAIN.defaultPhysCatalog();
   MEMBERS  = SEED_MEMBERS.map(m=>Object.assign({},m));
   ARCHIVED = SEED_ARCHIVED.map(a=>Object.assign({},a));
   if(!await saveDB({replaceUnreadable:true,reason:'replace'})) return false;
@@ -1003,9 +1074,10 @@ function showPeopleSection(){
   if(hasShared) return true;
   return named.length === 1 && ACCOUNTS.length > 0 ? false : named.length > 1;
 }
-/* 陈旧：距评估日超过设置月数（8 号设置生效，不再依赖数据里的 stale 字段） */
+/* 陈旧：与实物待确认清单同一口径（整月差 ≥ 设置月数），避免明细标陈旧但清单不出现 */
 function isStale(a){
   const m = { '1 个月':1, '2 个月':2, '3 个月':3 }[PREF.staleMonths] || 2;
+  if(window.JIADI_DOMAIN?.physicalIsStale) return window.JIADI_DOMAIN.physicalIsStale(a, todayStr(), m);
   const d=new Date(a.date+'T00:00:00'), day=d.getDate();
   d.setDate(1); d.setMonth(d.getMonth()+m);
   const end=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
@@ -1013,8 +1085,10 @@ function isStale(a){
   return todayStr()>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function lastSnapshotDate(){
-  const ds = ACCOUNTS.filter(a=>!a.closed).map(a=>a.date).filter(Boolean).sort();
-  return ds.length ? ds[ds.length-1] : '—';
+  /* 取快照日，不是账户最大数据日（快速改余额会把账户 date 刷成今天） */
+  const snaps = getSnapshots().slice().sort((a,b)=>(b.date||b.month).localeCompare(a.date||a.month));
+  if(!snaps.length) return '—';
+  return snaps[0].date || snaps[0].month;
 }
 /* 跳变阈值解析：'15% 或 5 万' → {pct:0.15, abs:50000} */
 function jumpLimit(){
@@ -1066,7 +1140,7 @@ const S = {
   privacy:false,
   trend:{ mode:'net', grain:'month', from:0, to:Number.MAX_SAFE_INTEGER },
   people:{ sort:'amount', showArchived:false },
-  detail:{ member:'all', cat:'all', changed:false, stale:false, group:'cat', sort:'cat', showClosed:false, q:'' },
+  detail:{ member:'all', cat:'all', changed:false, stale:false, physical:false, group:'cat', sort:'cat', showClosed:false, q:'' },
   checkin:{ step:1, values:Object.create(null), jumpsOk:false, date:todayStr() },
   settings:{ '3':false }
 };
@@ -1149,18 +1223,24 @@ const series = () => {
   const snaps = getSnapshots().map((sn,i)=>({...sn, order:i})).sort((a,b)=>(a.date||a.month+'-01').localeCompare(b.date||b.month+'-01') || a.order-b.order);
   const byMonth = new Map();
   snaps.forEach(sn=>{ if(!byMonth.has(sn.month)) byMonth.set(sn.month,[]); byMonth.get(sn.month).push(sn); });
-  if(ACCOUNTS.length && !byMonth.has(cur)) byMonth.set(cur, [{month:cur, A:t.A, L:t.L, categories:categoryTotals()}]);
-  const A=[], L=[], M=[], categories=[];
+  /* 本月无快照时用实时净值占位，标 live，抽屉文案与代表点逻辑要能区分 */
+  if(ACCOUNTS.length && !byMonth.has(cur)) byMonth.set(cur, [{month:cur, A:t.A, L:t.L, categories:categoryTotals(), live:true}]);
+  const A=[], L=[], M=[], categories=[], live=[];
   [...byMonth.keys()].sort().forEach(m=>{
     const arr=byMonth.get(m);
     let pick = PREF.multiPoint === '取第一个' ? arr[0] : arr[arr.length-1];
     if(PREF.multiPoint === '取平均'){
-      pick={A:arr.reduce((n,x)=>n+x.A,0)/arr.length, L:arr.reduce((n,x)=>n+x.L,0)/arr.length};
-      if(arr.every(x=>x.categories)) pick.categories=Object.fromEntries(CATS.map(c=>[c,arr.reduce((n,x)=>n+x.categories[c],0)/arr.length]));
-    }else if(ACCOUNTS.length && m===cur && PREF.multiPoint!=='取第一个') pick={A:t.A,L:t.L,categories:categoryTotals()};
-    M.push(m); A.push(pick.A); L.push(pick.L); categories.push(pick.categories||null);
+      const real = arr.filter(x=>!x.live);
+      const src = real.length ? real : arr;
+      pick={A:src.reduce((n,x)=>n+x.A,0)/src.length, L:src.reduce((n,x)=>n+x.L,0)/src.length, live:!real.length};
+      if(src.every(x=>x.categories)) pick.categories=Object.fromEntries(CATS.map(c=>[c,src.reduce((n,x)=>n+x.categories[c],0)/src.length]));
+    }else if(ACCOUNTS.length && m===cur && PREF.multiPoint!=='取第一个' && arr.every(x=>x.live)){
+      /* 仅无真实快照时用实时总额；有本月快照时保留快照代表点，避免曲线与抽屉口径打架 */
+      pick={A:t.A,L:t.L,categories:categoryTotals(), live:true};
+    }
+    M.push(m); A.push(pick.A); L.push(pick.L); categories.push(pick.categories||null); live.push(!!pick.live);
   });
-  return {A,L,N:A.map((v,i)=>roundMoney(v-L[i])),labels:M,categories};
+  return {A,L,N:A.map((v,i)=>roundMoney(v-L[i])),labels:M,categories,live};
 };
 
 
@@ -2280,6 +2360,7 @@ function detailFilters(){
     if(f.cat==='assets' ? a.isDebt : (f.cat!=='all' && a.cat!==f.cat)) return false;
     if(f.changed && a.amount === a.prev) return false;
     if(f.stale && !isStale(a)) return false;
+    if(f.physical && !a.physical) return false;
     /* 搜索：账户名 / 备注 / 成员 / 类别，大小写与首尾空格都不敏感 */
     const q = String(f.q || '').trim().toLowerCase();
     if(q && !(a.name + ' ' + (a.note || '') + ' ' + (a.member || '') + ' ' + (a.cat || '')).toLowerCase().includes(q)) return false;
@@ -2358,6 +2439,7 @@ function renderDetail(){
             <span class="flabel">状态</span>
             <button class="chip ${f.changed?'on':''}" data-f="changed">仅看有变化</button>
             <button class="chip ${f.stale?'on':''}" data-f="stale">仅看陈旧</button>
+            <button class="chip ${f.physical?'on':''}" data-f="physical">仅实物</button>
           </div>
           <div class="fgroup">
             <span class="flabel">搜索</span>
@@ -2400,7 +2482,7 @@ function renderDetail(){
               ${sortRows(g.rows).map(a=>{
                 const d = a.amount-a.prev, pr = a.prev ? d/a.prev*100 : null;
                 return `<div class="lrow hoverable" data-acct="${esc(a.id)}" style="height:40px">
-                  <span class="nm" style="${isStale(a)?'color:var(--mut)':''}">${esc(a.name)}${isStale(a)?`<em>沿用 ${a.date.slice(5,7)} 月</em>`:''}${!isCounted(a)?'<em title="该账户不计入净值">不计入</em>':''}</span>
+                  <span class="nm" style="${isStale(a)?'color:var(--mut)':''}">${esc(a.name)}${a.physical?'<em>实物</em>':''}${isStale(a)?`<em>沿用 ${a.date.slice(5,7)} 月</em>`:''}${!isCounted(a)?'<em title="该账户不计入净值">不计入</em>':''}</span>
                   <span style="flex:0 0 56px;font-size:12px;color:var(--mut)">${esc(a.member)}</span>
                   <span class="num" style="flex:0 0 92px;text-align:right;font-size:12.5px;${a.isDebt?'color:var(--debt)':''}">${a.isDebt && PREF.debtSign==='负值参与计算' ? '−'+fmtY(a.amount) : fmtY(a.amount)}</span>
                   <span class="num" style="flex:0 0 92px;text-align:right;font-size:12.5px;color:var(--mut)">${fmtY(a.prev)}</span>
@@ -2456,6 +2538,7 @@ function renderDetail(){
     const f2 = b.dataset.f;
     if(f2 === 'changed') S.detail.changed = !S.detail.changed;
     else if(f2 === 'stale') S.detail.stale = !S.detail.stale;
+    else if(f2 === 'physical') S.detail.physical = !S.detail.physical;
     else S.detail[f2] = b.dataset.v;
     rerender();
   });
@@ -2475,7 +2558,7 @@ function renderDetail(){
   }
   const cs = $('#clearSearch'); if(cs) cs.onclick = ()=>{ S.detail.q = ''; rerender(); };
   $('#resetFilters').onclick = async()=>{
-    S.detail = {...S.detail, member:'all', cat:'all', changed:false, stale:false, q:''};
+    S.detail = {...S.detail, member:'all', cat:'all', changed:false, stale:false, physical:false, q:''};
     rerender(); toast('筛选已清除');
   };
   const ec = $('#emptyClear'); if(ec) ec.onclick = $('#resetFilters').onclick;
@@ -2488,36 +2571,61 @@ function renderDetail(){
    ========================================================= */
 function canCheckin(a){return !a.closed && a.remind!==false;}
 function checkinRows(){ return ACCOUNTS.filter(canCheckin); }
+/* 某日及之前最近一笔余额。
+   - 有 ≤day 的 history → 用它（绝不在已有历史时抄今天）
+   - 开户日晚于 day → 0（当时还不存在）
+   - 否则用最早已知 history，再否则 a.amount（避免无历史时静默写成 0 掏空净值） */
+function amountAsOf(a, day){
+  const hist = Array.isArray(a.history)
+    ? a.history.slice().sort((x,y)=> String(x.date||'').localeCompare(String(y.date||'')))
+    : [];
+  const past = hist.filter(h=>h.date <= day);
+  if(past.length) return past[past.length-1].amount;
+  if((a.opened||'') > day) return 0;
+  if(hist.length) return hist[0].amount;
+  return a.amount;
+}
 function checkinValue(a){
   if(Object.hasOwn(S.checkin.values,a.id)) return S.checkin.values[a.id];
   const day = resolveCheckinDay();
   if(day.slice(0,7) !== todayStr().slice(0,7)){
     /* 补记历史：默认带出该日期之前最近一次的余额，避免把当前值抄进历史月份 */
-    /* <= 而非 <：该日期当天已有的记录也应当带出来，便于修正已补记过的月份 */
-    const past = (a.history||[]).filter(h=>h.date <= day).sort((x,y)=> x.date < y.date ? -1 : 1);
-    if(past.length) return past[past.length-1].amount;
+    return amountAsOf(a, day);
   }
   return a.amount;
 }
-/* 某月之前最近一期快照的净值；补记历史时用它当对比基准（没有上期说明是首次记录） */
+/* 快照口径：参与盘点用录入值；不参与盘点的计入净值账户在补记时也按盘点日取值 */
+function snapshotAmount(a){
+  if(canCheckin(a)) return checkinValue(a);
+  const day = resolveCheckinDay();
+  if(day.slice(0,7) === todayStr().slice(0,7)) return a.amount;
+  return amountAsOf(a, day);
+}
+/* 某月之前最近一期快照的净值；同月多条时取该月最后一条（与趋势代表点一致） */
 function previousNetFor(month){
-  const prev = getSnapshots().filter(s=>s.month < month).sort((a,b)=> b.month.localeCompare(a.month));
-  if(!prev.length) return null;
-  const p = prev[0];
+  const months = [...new Set(getSnapshots().filter(s=>s.month < month).map(s=>s.month))].sort();
+  if(!months.length) return null;
+  const m = months[months.length-1];
+  const arr = getSnapshots().filter(s=>s.month===m).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const p = arr[arr.length-1];
   return roundMoney((p.A||0) - (p.L||0));
 }
-/* 盘点输入值口径的总额：必须用 checkinValue（本次填的数），不能用 a.amount（录入后已变成最新一期） */
+function previousMonthLabel(month){
+  const months = [...new Set(getSnapshots().filter(s=>s.month < month).map(s=>s.month))].sort();
+  return months.length ? months[months.length-1] : '';
+}
+/* 盘点输入值口径的总额：必须用 snapshotAmount，不能对非盘点账户直接用 a.amount */
 function checkinTotals(){
-  const sum = list => list.reduce((s,a)=>s+Math.round((canCheckin(a)?checkinValue(a):a.amount)*100),0)/100;
+  const sum = list => list.reduce((s,a)=>s+Math.round(snapshotAmount(a)*100),0)/100;
   const A = sum(ACCOUNTS.filter(a=>isAsset(a) && isCounted(a)));
   const L = sum(ACCOUNTS.filter(a=>a.isDebt && isCounted(a)));
   return { A, L, N:roundMoney(A-L) };
 }
 function checkinCategoryTotals(){
-  const sum = list => list.reduce((s,a)=>s+Math.round((canCheckin(a)?checkinValue(a):a.amount)*100),0)/100;
+  const sum = list => list.reduce((s,a)=>s+Math.round(snapshotAmount(a)*100),0)/100;
   return Object.fromEntries(CATS.map(c=>[c, sum(ACCOUNTS.filter(a=>a.cat===c && isAsset(a) && isCounted(a)))]));
 }
-function checkinTotal(){ return ACCOUNTS.filter(isCounted).reduce((n,a)=>n+(a.isDebt?-1:1)*Math.round((canCheckin(a)?checkinValue(a):a.amount)*100),0)/100; }
+function checkinTotal(){ return ACCOUNTS.filter(isCounted).reduce((n,a)=>n+(a.isDebt?-1:1)*Math.round(snapshotAmount(a)*100),0)/100; }
 function checkinInvalid(){ return checkinRows().some(a=>parseAmount(checkinValue(a))===null); }
 async function undoCheckin(){
   const undo=S.checkin.undo;
@@ -2538,21 +2646,24 @@ async function submitCheckin(){
      recordBalance 之后 a.amount 会变成「历史最新一期」，此时再调 TOT() 拿到的是当前值，
      补记历史月份就会把当前值写进那个月的快照。 */
   const snap = checkinTotals(), snapCats = checkinCategoryTotals();
-  let changed=0;
+  let changed=0, sameDayOverwrite=0;
   checkinRows().forEach(a=>{
     const v=checkinValue(a);
-    if(v!==a.amount) changed++;
-    recordBalance(a,v,day); // 补记时用选定日期，正常盘点即今天
+    const base = isCurrentMonth ? a.amount : amountAsOf(a, day);
+    if(Math.abs(roundMoney(v-base)) >= 0.01) changed++;
+    if(recordBalance(a,v,day)) sameDayOverwrite++; // 补记时用选定日期，正常盘点即今天
   });
   const month=day.slice(0,7);
   const base=PREF.dupCheckin==='保留多条' ? getSnapshots().slice() : getSnapshots().filter(sn=>sn.month!==month);
   setSnapshots(base.concat([{month,date:day,A:snap.A,L:snap.L,categories:snapCats}]));
   if(!await saveDB()) return;
-  try{ window.jiadiClearDraft?.(); }catch{}   // 已提交，服务端草稿作废
+  try{ await window.jiadiClearDraft?.(); }catch{}   // 已提交：取消防抖并 DELETE，避免晚到的 PUT 把草稿救活
   S.checkin.result={total:snap.N,previous,changed,date:day,isBackfill:!isCurrentMonth};
   S.checkin.undo={before,after:JSON.stringify(dataState())};
   S.checkin.step=3;
-  logIt('盘点提交',`${changed} 个账户余额变化 · 写入 ${month} 快照`);
+  persistCheckinDone();
+  logIt('盘点提交',`${changed} 个账户余额变化 · 写入 ${month} 快照`+(sameDayOverwrite?` · ${sameDayOverwrite} 个账户覆盖同日记录`:''));
+  if(sameDayOverwrite) toast(`已覆盖 ${sameDayOverwrite} 个账户的同日历史记录`);
   renderCurrent();
 }
 /* 盘点日期的唯一来源：设置优先、格式兜底、拒绝未来。UI 与提交都走这里，避免各算各的 */
@@ -2584,36 +2695,154 @@ function checkinDateBar(){
     ${locked ? `<span class="mut">设置里锁定为「仅当天」</span>` : `<button class="btn ghost sm" id="ckToday">回到今天</button>`}
   </div>`;
 }
+function physicalPendingBanner(opts={}){
+  const pending = listPhysicalPending();
+  if(!pending.length) return '';
+  if(!S.checkin.physChecked) S.checkin.physChecked = Object.create(null);
+  const open = !!opts.forceOpen || !!S.checkin.showPhysPending;
+  return `<div class="warn-box" id="physPendingBox" style="margin:12px 0">
+    <b>实物建议待确认</b> · ${pending.length} 件 · 本地估算非成交价
+    <button class="btn ghost sm" id="physPendingToggle" style="margin-left:8px">${open?'收起':'展开'}</button>
+    ${open?`<div style="margin-top:10px">
+      ${pending.map(p=>{
+        const same = Math.abs(p.diff) < 0.01;
+        const deltaTxt = same ? '估值未变 · 可确认刷新日期' : `${sign(p.diff)}${fmtY(Math.abs(p.diff))}`;
+        const checked = Object.hasOwn(S.checkin.physChecked, p.id) ? !!S.checkin.physChecked[p.id] : !!p.defaultChecked;
+        return `<label class="check-line" style="display:flex;gap:10px;align-items:flex-start;margin:6px 0">
+        <input type="checkbox" data-phys-id="${esc(p.id)}" ${checked?'checked':''}>
+        <span style="flex:1"><b>${esc(p.name)}</b> · ${fmtY(p.amount)}${same?'':' → '+fmtY(p.suggested)}
+          <span class="mut">（${deltaTxt}）· ${esc(p.label)}${p.stale?' · 陈旧':''}${p.diverge?' · 偏离':''}${p.remind===false?' · 不参与盘点':''}</span></span>
+      </label>`;
+      }).join('')}
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary sm" id="physAdoptSel">采用所选</button>
+        <button class="btn sm" id="physSkip">稍后处理</button>
+      </div>
+    </div>`:''}
+  </div>`;
+}
+function bindPhysicalPending(){
+  const tog = $('#physPendingToggle');
+  if(tog) tog.onclick = ()=>{ S.checkin.showPhysPending = !S.checkin.showPhysPending; renderCurrent(); };
+  const skip = $('#physSkip');
+  if(skip) skip.onclick = ()=>{ S.checkin.showPhysPending = false; renderCurrent(); toast('已收起，下次打开盘点仍会提醒'); };
+  if(!S.checkin.physChecked) S.checkin.physChecked = Object.create(null);
+  $$('#physPendingBox [data-phys-id]').forEach(el=>{
+    el.onchange = ()=>{ S.checkin.physChecked[el.dataset.physId] = !!el.checked; };
+  });
+  const adopt = $('#physAdoptSel');
+  if(adopt) adopt.onclick = async()=>{
+    const ids = $$('#physPendingBox [data-phys-id]:checked').map(el=>el.dataset.physId);
+    if(!ids.length){ toast('请先勾选要采用的账户'); return; }
+    if(await adoptPhysicalIds(ids)){
+      ids.forEach(id=>{ delete S.checkin.physChecked[id]; });
+      S.checkin.showPhysPending = false;
+      renderCurrent();
+    }
+  };
+}
+
 function renderCheckin(){
   if(!ACCOUNTS.length){ $('#v-checkin').innerHTML=emptyView(); bindEmpty(); return; }
   const st=S.checkin, rows=checkinRows(), groups=CATS.concat(['负债']);
+  /* 设置改成「仅当天」时，残留的补记日期/金额必须清掉，否则 resolve 用今天、values 仍是历史数 */
+  if(PREF.backdate==='仅当天' && st.date && st.date!==todayStr()){
+    st.date=todayStr(); st.values=Object.create(null); st.jumpsOk=false;
+  }
   const val=a=>checkinValue(a), total=checkinTotal();
   const ckDay = resolveCheckinDay(), ckMonth = ckDay.slice(0,7);
   const isBackfill = ckMonth !== todayStr().slice(0,7);
   const previous = isBackfill ? previousNetFor(ckMonth) : TOT().N;
-  const prevLabel = isBackfill
-    ? (getSnapshots().filter(x=>x.month < ckMonth).sort((a,b)=> b.month.localeCompare(a.month))[0]||{}).month
-    : '';
+  const prevLabel = isBackfill ? previousMonthLabel(ckMonth) : '';
   const jumps=rows.filter(a=>{
-    const v=val(a), d=Math.abs(v-a.amount), lim=jumpLimit();
-    return d>lim.abs || (a.amount>0 && d/a.amount>lim.pct);
+    const v=val(a), base=isBackfill?amountAsOf(a,ckDay):a.amount;
+    const d=Math.abs(v-base), lim=jumpLimit();
+    return d>lim.abs || (base>0 && d/base>lim.pct);
   });
   const steps=`<div class="steps">${['结转','确认','完成'].map((x,i)=>`${i?'<span class="bar"></span>':''}<span class="s ${st.step===i+1?'on':st.step>i+1?'done':''}"><i>${st.step>i+1?'✓':i+1}</i>${x}</span>`).join('')}</div>`;
+  /* 完成态结果丢失时（刷新/上锁）先尝试 session 恢复撤销；不行再退回第 1 步落点 */
+  if(st.step===3 && !st.result){ st.step=1; }
+  const hasActiveDraft = Object.keys(st.values||{}).some(k=>{ const v=st.values[k]; return typeof v==='number' && Number.isFinite(v); });
+  if(st.step===1 && !st.result && !st.forceNew && !hasActiveDraft) tryRestoreCheckinDone();
   if(st.step===1){
+    const hasDraft = Object.keys(st.values||{}).some(k=>{
+      const v=st.values[k]; return typeof v==='number' && Number.isFinite(v);
+    });
+    const thisMonth = todayStr().slice(0,7);
+    const allSnaps = getSnapshots().slice().sort((a,b)=>(b.date||b.month).localeCompare(a.date||a.month));
+    const monthSnaps = allSnaps.filter(sn=>sn.month===thisMonth)
+      .slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    const monthDone = monthSnaps.length > 0;
+    /* 有任意快照、又没有正在填的草稿 → 显示落点（含补记非本月），避免一进来又像「新盘点」 */
+    if(allSnaps.length && !hasDraft && !st.forceNew){
+      const latest = monthDone ? monthSnaps[monthSnaps.length-1] : allSnaps[0];
+      const net = roundMoney((latest.A||0)-(latest.L||0));
+      const latestIsThisMonth = (latest.month||'') === thisMonth;
+      const hist = allSnaps.slice(0,12).map(sn=>{
+        const n = roundMoney((sn.A||0)-(sn.L||0));
+        const when = sn.date || (sn.month+'-01');
+        return `<div class="lrow"><span class="nm">${esc(when)}<em>${esc(sn.month)}</em></span><span class="amt">¥${fmtY(n)}</span><span class="chg mut">资产 ${fmtY(sn.A||0)}</span></div>`;
+      }).join('');
+      const sub = latestIsThisMonth
+        ? '本月已有盘点记录 · 账户历史仍保留在各账户里'
+        : '最近有盘点（非本月）· 账户历史仍保留在各账户里';
+      const hint = latestIsThisMonth
+        ? `本月最近一次盘点 · ${esc(latest.date||latest.month)}`
+        : `最近一次盘点 · ${esc(latest.date||latest.month)}（本月尚未盘点）`;
+      const lineExtra = latestIsThisMonth
+        ? ` · 同月共 ${monthSnaps.length} 条快照`
+        : ` · 本月尚未提交`;
+      $('#v-checkin').innerHTML=`
+        <div class="topbar"><h1>盘点</h1><span class="sub">${sub}</span></div>
+        <section class="card">
+          <div class="summary-card">
+            <div class="hint">${hint}</div>
+            <div class="big">¥${fmtY(net)}</div>
+            <div class="line">资产 ¥${fmtY(latest.A||0)} · 负债 ¥${fmtY(latest.L||0)}${lineExtra}</div>
+          </div>
+          ${physicalPendingBanner()}
+          <div class="card-h"><h2>盘点快照</h2><span class="meta">按日期倒序 · 同月重复提交时视设置可能只留一条</span></div>
+          <div class="list">${hist||'<div class="empty">还没有快照</div>'}</div>
+          <div class="total-row">
+            <button class="btn sm" data-go="trend">看曲线</button>
+            <div class="sum">
+              <button class="btn" id="ckBackfill">补记其它月份</button>
+              <button class="btn primary" id="ckAgain">${latestIsThisMonth?'再次盘点本月':'开始本月盘点'}</button>
+            </div>
+          </div>
+        </section>`;
+      bindPhysicalPending();
+      $('#ckAgain').onclick = ()=>{ startNewCheckin(); renderCurrent(); };
+      $('#ckBackfill').onclick = ()=>{
+        startNewCheckin();
+        if(PREF.backdate === '仅当天'){ toast('设置里锁定为「仅当天」，无法补记历史月'); return; }
+        /* 默认带到上月 1 号，用户可再改 */
+        const t = todayStr().split('-').map(Number);
+        const y = t[1]===1 ? t[0]-1 : t[0], m = t[1]===1 ? 12 : t[1]-1;
+        S.checkin.date = `${y}-${String(m).padStart(2,'0')}-01`;
+        renderCurrent();
+      };
+      return;
+    }
+    /* 待确认里「陈旧或偏离」的账户 id 先算一次：原来在每行里调 listPhysicalPending()，n 个账户就是 O(n²) */
+    const physStrong = new Set(listPhysicalPending().filter(p=>p.stale||p.diverge).map(p=>p.id));
     $('#v-checkin').innerHTML=`
-      <div class="topbar"><h1>盘点</h1><span class="sub">结转式录入 · 草稿自动暂存，锁定后保留</span></div>
+      <div class="topbar"><h1>盘点</h1><span class="sub">结转式录入 · 输入会自动暂存，解锁后可恢复</span></div>
       <section class="card">${steps}
-        <div class="card-h"><h2>填写本期余额</h2><span class="meta">留空沿用当前余额</span></div>
+        ${physicalPendingBanner()}
+        <div class="card-h"><h2>填写本期余额</h2><span class="meta">${isBackfill?'留空沿用盘点日历史余额':'留空沿用当前余额'}${monthDone?' · 本月已有快照，提交将按设置处理':''}</span></div>
         ${checkinDateBar()}
         ${rows.length?'':'<div class="warn-box">没有参与盘点的账户，请在账户属性中开启「参与盘点提醒」。</div>'}
         ${groups.map(c=>{
           const list=rows.filter(a=>a.cat===c);
           if(!list.length) return '';
-          return `<div class="group-h"><b>${c}</b><span class="sub">${list.length} 个账户 · 当前余额 → 本次余额</span></div>`+list.map(a=>{
-            const n=val(a), d=n-a.amount;
+          return `<div class="group-h"><b>${c}</b><span class="sub">${list.length} 个账户 · ${isBackfill?'历史日余额':'当前余额'} → 本次余额</span></div>`+list.map(a=>{
+            const n=val(a), baseline=isBackfill?amountAsOf(a,ckDay):a.amount, d=n-baseline;
+            const sug = a.physical ? suggestPhysical(a) : null;
+            const strong = sug && physStrong.has(a.id);
             return `<div class="entry">
-              <span class="nm" data-acct="${esc(a.id)}">${esc(a.name)}<em>${esc(a.member)}</em></span>
-              <span class="last">${fmtY(a.amount)}</span>
+              <span class="nm" data-acct="${esc(a.id)}">${esc(a.name)}${a.physical?'<em>实物</em>':''}<em>${esc(a.member)}</em>${sug?`<em style="${strong?'color:var(--up)':''}">建议 ¥${fmtY(sug.amount)}</em>`:''}</span>
+              <span class="last">${fmtY(baseline)}</span>
               <span class="inp"><input data-id="${esc(a.id)}" value="${n===null?'':esc(String(n))}" inputmode="decimal" aria-label="${esc(a.name)} 本期余额"></span>
               <span class="dlt" data-d="${esc(a.id)}">${n===null?'金额无效':sign(d)+fmtY(Math.abs(d))}</span>
             </div>`;
@@ -2623,24 +2852,45 @@ function renderCheckin(){
           <div class="sum"><span>本次净值</span><b id="ckN">${checkinInvalid()?'请检查金额':fmtY(total)}</b><button class="btn primary" id="nextStep" ${!rows.length||checkinInvalid()?'disabled':''}>下一步：确认</button></div>
         </div>
       </section>`;
+    bindPhysicalPending();
     $$('#v-checkin input[data-id]').forEach(inp=>{
       inp.oninput=()=>{
         const a=rows.find(a=>a.id===inp.dataset.id);
-        const n=inp.value.trim()===''?a.amount:parseAmount(inp.value);
-        st.values[a.id]=n; st.jumpsOk=false;
-        const d=n-a.amount, cell=Array.from(document.querySelectorAll('[data-d]')).find(el=>el.dataset.d===a.id);
+        /* 清空输入：删掉草稿项，回落到 checkinValue（补记时是历史日余额，不是今天 a.amount） */
+        if(inp.value.trim()===''){ delete st.values[a.id]; }
+        else st.values[a.id]=parseAmount(inp.value);
+        st.jumpsOk=false;
+        const n=checkinValue(a);
+        const baseline = isBackfill ? amountAsOf(a, ckDay) : a.amount;
+        const d=n-baseline, cell=Array.from(document.querySelectorAll('[data-d]')).find(el=>el.dataset.d===a.id);
         inp.setAttribute('aria-invalid',String(n===null));
         cell.textContent=n===null?'金额无效':sign(d)+fmtY(Math.abs(d));
         cell.style.color=n===null?'var(--up)':d>0?'var(--up)':d<0?'var(--down)':'var(--mut)';
         $('#ckN').textContent=checkinInvalid()?'请检查金额':fmtY(checkinTotal());
         $('#nextStep').disabled=checkinInvalid()||!rows.length;
+        try{ window.jiadiPersistDraft?.(); }catch{}
       };
     });
-    $('#markAll').onclick=async()=>{ st.values=Object.fromEntries(rows.map(a=>[a.id,a.amount])); st.jumpsOk=false; renderCurrent(); toast('已沿用全部参与盘点账户的当前余额'); };
-    $('#restoreDraft').onclick=async()=>{ st.values=Object.create(null); st.jumpsOk=false; try{await window.jiadiClearDraft?.();}catch{} renderCurrent(); toast('已清空草稿，沿用当前余额'); };
-    if($('#ckDate')) $('#ckDate').onchange=e=>{ st.date=e.target.value||todayStr(); renderCurrent(); };
-    if($('#ckToday')) $('#ckToday').onclick=()=>{ st.date=todayStr(); renderCurrent(); };
-    $('#nextStep').onclick=async()=>{ if(checkinInvalid()||!rows.length) return; st.step=2; renderCurrent(); };
+    $('#markAll').onclick=async()=>{
+      /* 补记时「不变」= 沿用该日历史余额，不是今天的 a.amount */
+      st.values=Object.fromEntries(rows.map(a=>[a.id, isBackfill ? amountAsOf(a, ckDay) : a.amount]));
+      st.jumpsOk=false; try{window.jiadiPersistDraft?.();}catch{} renderCurrent();
+      toast(isBackfill ? '已沿用各账户在盘点日的历史余额' : '已沿用全部参与盘点账户的当前余额');
+    };
+    $('#restoreDraft').onclick=async()=>{ st.values=Object.create(null); st.jumpsOk=false; try{await window.jiadiClearDraft?.();}catch{} renderCurrent(); toast(isBackfill?'已清空草稿，沿用盘点日历史余额':'已清空草稿，沿用当前余额'); };
+    if($('#ckDate')) $('#ckDate').onchange=e=>{
+      st.date=e.target.value||todayStr();
+      st.values=Object.create(null); st.jumpsOk=false; /* 改日期必须重算默认值，否则会把另一天的数提交出去 */
+      try{window.jiadiPersistDraft?.();}catch{} renderCurrent();
+      toast('已按新盘点日重算默认余额');
+    };
+    if($('#ckToday')) $('#ckToday').onclick=()=>{
+      st.date=todayStr();
+      st.values=Object.create(null); st.jumpsOk=false;
+      try{window.jiadiPersistDraft?.();}catch{} renderCurrent();
+      toast('已回到今天，默认余额已重算');
+    };
+    $('#nextStep').onclick=async()=>{ if(checkinInvalid()||!rows.length) return; st.step=2; try{window.jiadiPersistDraft?.();}catch{} renderCurrent(); };
     $$('#v-checkin [data-acct]').forEach(el=>el.onclick=()=>accountDrawer(el.dataset.acct));
   }else if(st.step===2){
     const diff=roundMoney(total-previous);
@@ -2649,11 +2899,13 @@ function renderCheckin(){
         <div class="line">${isBackfill
           ? (previous===null ? '补记历史 · 该月之前没有记录，作为首期' : `较上期（${(prevLabel||'').slice(0,7).replace('-',' 年 ')} 月）${sign(diff)}${fmtY(Math.abs(diff))} · ${previous!==0?(diff/Math.abs(previous)*100).toFixed(2)+'%':'—'}`)
           : `较盘点前 ${sign(diff)}${fmtY(Math.abs(diff))} · ${previous!==0?(diff/Math.abs(previous)*100).toFixed(2)+'%':'—'}`}</div></div>
-      ${jumps.length?`<div class="warn-box"><b>跳变告警</b> · ${esc(PREF.jumpThreshold)}<ul>${jumps.map(a=>`<li>${esc(a.name)}：${fmtY(a.amount)} → ${fmtY(val(a))}</li>`).join('')}</ul><label class="check-line"><input type="checkbox" id="jumpOk" ${st.jumpsOk?'checked':''}> 我已核对上述变动</label></div>`:''}
+      ${jumps.length?`<div class="warn-box"><b>跳变告警</b> · ${esc(PREF.jumpThreshold)}<ul>${jumps.map(a=>{ const base=isBackfill?amountAsOf(a,ckDay):a.amount; return `<li>${esc(a.name)}：${fmtY(base)} → ${fmtY(val(a))}</li>`; }).join('')}</ul><label class="check-line"><input type="checkbox" id="jumpOk" ${st.jumpsOk?'checked':''}> 我已核对上述变动</label></div>`:''}
       <div class="card-h"><h2>按类别变化</h2><span class="meta">仅计入净值的账户；负债按余额展示</span></div><div class="list">${groups.map(c=>{
         const list=ACCOUNTS.filter(a=>isCounted(a)&&a.cat===c);
         if(!list.length) return '';
-        const now=list.reduce((n,a)=>n+(canCheckin(a)?val(a):a.amount),0), prev=sumA(list), d=now-prev;
+        const now=list.reduce((n,a)=>n+snapshotAmount(a),0);
+        const prev=list.reduce((n,a)=>n+(isBackfill?amountAsOf(a,ckDay):a.amount),0);
+        const d=now-prev;
         return `<div class="lrow"><span class="nm">${c}</span><span class="amt">${fmtY(now)}</span><span class="chg ${cls(d)}">${sign(d)}${fmtY(Math.abs(d))}</span></div>`;
       }).join('')}</div><div class="total-row"><button class="btn" id="backStep">上一步</button><div class="sum"><button class="btn primary" id="submitStep" ${jumps.length&&!st.jumpsOk?'disabled':''}>提交本次盘点</button></div></div></section>`;
     $('#backStep').onclick=async()=>{st.step=1;renderCurrent();};
@@ -2670,9 +2922,18 @@ function renderCheckin(){
   }else{
     const result=st.result;
     const diff=result.previous===null?0:roundMoney(result.total-result.previous);
-    $('#v-checkin').innerHTML=`<div class="topbar"><h1>盘点</h1><span class="sub">完成</span></div><section class="card">${steps}<div class="summary-card"><div class="hint">本次盘点已生成快照（${result.date}）</div><div class="big">¥${fmtY(result.total)}</div><div class="line">${result.previous===null ? `首次记录 · ${result.changed} 个账户余额变化` : `${result.isBackfill?'较上期':'较盘点前'} ${sign(diff)}${fmtY(Math.abs(diff))} · ${result.changed} 个账户余额变化`}</div></div><div class="total-row"><button class="btn sm" id="undoAll">撤销本次盘点</button><div class="sum"><button class="btn" id="newCheckin">再次盘点</button><button class="btn" data-go="trend">看曲线</button><button class="btn primary" data-go="home">回首页</button></div></div></section>`;
+    const pendingAfter = listPhysicalPending();
+    /* 只在首次进入完成页自动展开一次，避免「收起/稍后处理」被强制拉开 */
+    if(pendingAfter.some(p=>p.defaultChecked) && !S.checkin.physPendingAutoOpened){
+      S.checkin.showPhysPending = true;
+      S.checkin.physPendingAutoOpened = true;
+    }
+    $('#v-checkin').innerHTML=`<div class="topbar"><h1>盘点</h1><span class="sub">完成</span></div><section class="card">${steps}<div class="summary-card"><div class="hint">本次盘点已生成快照（${result.date}）</div><div class="big">¥${fmtY(result.total)}</div><div class="line">${result.previous===null ? `首次记录 · ${result.changed} 个账户余额变化` : `${result.isBackfill?'较上期':'较盘点前'} ${sign(diff)}${fmtY(Math.abs(diff))} · ${result.changed} 个账户余额变化`}</div></div>
+      ${physicalPendingBanner()}
+      <div class="total-row"><button class="btn sm" id="undoAll">撤销本次盘点</button><div class="sum"><button class="btn" id="newCheckin">再次盘点</button><button class="btn" data-go="trend">看曲线</button><button class="btn primary" data-go="home">回首页</button></div></div></section>`;
+    bindPhysicalPending();
     $('#undoAll').onclick=()=>modal({title:'撤销本次盘点？',desc:'将恢复提交前的账户余额、日期、历史与月度快照。若提交后已有其他数据改动，将拒绝撤销。',okText:'撤销',danger:true,onOk:undoCheckin});
-    $('#newCheckin').onclick=async()=>{clearCheckin();try{await window.jiadiClearDraft?.();}catch{}renderCurrent();};
+    $('#newCheckin').onclick=async()=>{ startNewCheckin(); renderCurrent(); };
   }
 }
 
@@ -2725,16 +2986,17 @@ const SETTINGS = [
   { g:'账户详情', meta:'P5', items:[
     { n:28, name:'曲线时间窗', key:'acctWindow', desc:'账户余额曲线的取数窗口', type:'select', opts:['跟随全局','全部','近 12 月'] }
   ]},
-  { g:'录入与提醒', meta:'提醒仅在本页显示', items:[
-    { n:35, name:'数据日期', desc:'本版仅录入当天余额；可通过 JSON 导入已有的历史记录', type:'readonly' },
+  { g:'录入与提醒', meta:'首页提醒 + 可选补记', items:[
+    { n:35, name:'补记历史', key:'backdate', desc:'是否允许把盘点日期改到今天之前', type:'select', opts:['允许（需确认）','仅当天'] },
     { n:36, name:'同月重复盘点', key:'dupCheckin', desc:'同一个月内多次提交时的处理', type:'select', opts:['覆盖并提示','保留多条','禁止'] },
     { n:37, name:'盘点提醒', key:'checkinRemind', desc:'在首页显示陈旧账户与近期到期账户提醒', type:'switch', on:true },
-    { n:'—', name:'提醒方式', desc:'仅在首页提示陈旧与到期账户，没有后台通知或推送', type:'readonly' },
+    { n:'—', name:'提醒方式', desc:'首页提示陈旧与到期；另可在「提醒推送」里配置定时推送到手机/群', type:'readonly' },
     { n:38, name:'到期提醒提前量', key:'dueLead', desc:'定期 / 理财 / 保险到期前', type:'select', opts:['30 天','7 天','60 天'] }
   ]},
   { g:'成员与账户', meta:'账户级属性在账户详情里改', items:[
     { n:'—', name:'成员管理', desc:'增删改归档；归档前须处理名下账户', type:'action', label:'打开抽屉', act:'members' },
     { n:'—', name:'类别字典', desc:'固定类别：现金 / 存款 / 投资 / 固定资产 / 负债', type:'readonly' },
+    { n:'—', name:'实物品类', desc:'内置房/车/数码等 + 自定义；本地折旧/增值建议，不联网', type:'action', label:'管理', act:'physCat' },
     { n:'—', name:'账户级属性', desc:'计入净值 / 参与提醒 / 是否负债 / 到期提醒 / 是否共同 —— 每账户独立，在账户抽屉里改', type:'readonly2', badge:'5 项' },
     { n:'—', name:'净值目标', desc:'年度目标写进账本，首页显示完成度、差额与达成节奏', type:'action', label:'设置', act:'goal' }
   ]},
@@ -2816,6 +3078,7 @@ function renderSettings(){
     if(a === 'members') membersDrawer();
     else if(a === 'goal') goalDrawer();
     else if(a === 'notify') notifyDrawer();
+    else if(a === 'physCat') physCatalogDrawer();
     else if(a === 'exportJson') exportJSON();
     else if(a === 'exportCsv') exportCSV();
     else if(a === 'importLedger') importLedger();
@@ -2832,7 +3095,7 @@ function renderSettings(){
     else if(a === 'forgotPin') showForgotPinHelp();
     else if(a === 'wipe') modal({
       title:'清空全部数据', desc:'账户、成员、快照和操作日志全部清空，不可撤销。显示偏好及应用密码保留。请输入 <b>家底</b> 确认。', input:'家底', expect:'家底', placeholder:'家底', okText:'清空', danger:true,
-      onOk: async()=>{ ACCOUNTS = []; MEMBERS = []; ARCHIVED = []; setSnapshots([]); GOAL = null; if(!await saveDB({replaceUnreadable:true,clearLogs:true,reason:'clear'})) return; clearCheckin(); try{await window.jiadiClearDraft?.();}catch{}
+      onOk: async()=>{ ACCOUNTS = []; MEMBERS = []; ARCHIVED = []; setSnapshots([]); GOAL = null; PHYS_CATALOG = window.JIADI_DOMAIN.defaultPhysCatalog(); if(!await saveDB({replaceUnreadable:true,clearLogs:true,reason:'clear'})) return; clearCheckin(); try{await window.jiadiClearDraft?.();}catch{}
         try{if(!SHARED)localStorage.removeItem(LOG_KEY);}catch(e){renderCurrent();toast('账本已清空，但操作日志清理失败：'+e.message);return;}
         PREF.lastExport=''; savePrefs(); renderCurrent(); toast('账本与操作日志已清空'); }
     });
@@ -2841,8 +3104,24 @@ function renderSettings(){
 
 /* 空库 / 空态统一入口 */
 function emptyView(){
+  if(storageError){
+    return `
+      <div class="topbar"><h1>家底</h1><span class="sub">读取失败 · 不是空账本</span></div>
+      <section class="card">
+        <div class="warn-box"><b>本地账本读取失败</b>
+          <p>${esc(storageError)}</p>
+          <p>原始 JSON 仍留在浏览器存储里，下面看到的「空表」只是界面兜底，不是数据被清空。请先下载原始数据，再决定导入修复、载入演示或清空。</p>
+          <button class="btn primary" id="recoverRaw">下载原始数据</button>
+        </div>
+        <div class="total-row" style="margin-top:16px">
+          <div class="sum">
+            <button class="btn" id="emptyImport">尝试导入修复</button>
+            <button class="btn" id="emptySeed">用演示数据覆盖</button>
+          </div>
+        </div>
+      </section>`;
+  }
   return `
-    ${storageError?`<div class="warn-box"><b>本地账本读取失败</b><p>${esc(storageError)}</p><p>原始数据仍保留在浏览器中。导入或恢复演示会覆盖它，请先保留原始存储数据。</p><button class="btn sm" id="recoverRaw">下载原始数据</button></div>`:''}
     <div class="topbar"><h1>家底</h1><span class="sub">还没有数据</span></div>
     <section class="card" style="padding:44px 24px;text-align:center">
       <div style="font-size:17px;font-weight:600;margin-bottom:8px">还没有任何账户</div>
@@ -2998,8 +3277,10 @@ function parseAmount(value){
   return Number.isFinite(n) && n <= 1e12 ? Math.round(n*100)/100 : null;
 }
 function recordBalance(a, amount, date=todayStr()){
+  const prevAmt = a.amount;
   if(!Array.isArray(a.history) || !a.history.length) a.history = [{date:a.date, amount:a.amount}];
-  a.history = a.history.filter(h=>h.date !== date);            // 同一天重复录入 = 覆盖
+  const overwrote = a.history.some(h=>h.date === date);       // 同一天重复录入 = 覆盖
+  a.history = a.history.filter(h=>h.date !== date);
   a.history.push({date, amount});
   a.history.sort((x,y)=> x.date < y.date ? -1 : x.date > y.date ? 1 : 0);  // 补记历史不打乱顺序
   const last = a.history[a.history.length-1];
@@ -3007,6 +3288,10 @@ function recordBalance(a, amount, date=todayStr()){
   a.amount = last.amount; a.date = last.date; a.prev = prev.amount;   // 当前值永远取最新一期
   a.stale = false;
   a.months = new Set(a.history.map(h=>h.date.slice(0,7))).size;
+  /* 无购入价实物：金额真变了才推进折旧锚点；仅确认/盘点未改价只刷 date，折旧继续累计 */
+  if(a.physical && !(a.cost > 0) && Math.abs(roundMoney(amount - prevAmt)) >= 0.01) a.physAnchor = date;
+  if(a.physical && a.cost > 0) delete a.physAnchor;
+  return overwrote;
 }
 
 
@@ -3026,9 +3311,12 @@ async function exportJSON(){
 async function exportCSV(){
   if(S.privacy){ toast('遮挡中，请先输入应用密码解除'); return; }
   const q = v => `"${String(typeof v==='string' && /^\s*[=+@\-\t\r\n]/.test(v) ? "'"+v : (v==null?'':v)).replace(/"/g,'""')}"`;
-  const head = ['名称','类别','成员','当前余额','上次余额','数据日期','到期日','备注','计入净值','参与提醒','是否负债'];
+  const head = ['名称','类别','成员','当前余额','上次余额','数据日期','到期日','备注','计入净值','参与提醒','是否负债','实物','品类','方向','年化','成本购入价','购入日'];
+  const modeL = m=>({depreciate:'折旧',flat:'持平',appreciate:'增值'}[m]||'');
+  const catName = id=>{ const c=PHYS_CATALOG.find(x=>x.id===id); return c?c.name:id||''; };
   const lines = [head.map(q).join(',')].concat(
-    ACCOUNTS.map(a=>[a.name,a.cat,a.member,a.amount,a.prev,a.date,a.due||'',a.note||'',a.inNet?'是':'否',a.remind?'是':'否',a.isDebt?'是':'否'].map(q).join(','))
+    ACCOUNTS.map(a=>[a.name,a.cat,a.member,a.amount,a.prev,a.date,a.due||'',a.note||'',a.inNet?'是':'否',a.remind?'是':'否',a.isDebt?'是':'否',
+      a.physical?'是':'否', a.physical?catName(a.physCat):'', a.physical?modeL(a.physMode):'', a.physical?(a.physRate??''):'', a.physical&&a.cost!=null?a.cost:'', a.physical?(a.costDate||''):''].map(q).join(','))
   );
   if(await downloadBlob(new Blob(['\uFEFF'+lines.join('\n')], {type:'text/csv;charset=utf-8'}), `jiadi-accounts-${todayStr()}.csv`)===false)return;
   logIt('导出账户 CSV',ACCOUNTS.length+' 行');
@@ -3046,6 +3334,68 @@ async function exportTrendCSV(){
 function importJSON(){ return importLedger(); }
 
 function normalizeData(o){return window.JIADI_DOMAIN.normalizeData(o);}
+/* 盘点中按「盘点日」估值，避免补记历史月仍用今天算折旧 */
+function physAsOfDay(){ return S.view==='checkin' ? resolveCheckinDay() : todayStr(); }
+function suggestPhysical(a, today){return window.JIADI_DOMAIN.suggestPhysical(a, today||physAsOfDay(), PHYS_CATALOG);}
+function listPhysicalPending(opts){return window.JIADI_DOMAIN.listPhysicalPending(ACCOUNTS, {today:physAsOfDay(), catalog:PHYS_CATALOG, staleMonths:({ '1 个月':1,'2 个月':2,'3 个月':3}[PREF.staleMonths]||2), ...(opts||{})});}
+function physRateFromTier(mode, tier){return window.JIADI_DOMAIN.physRateFromTier(mode, tier);}
+function physTierFromRate(mode, rate){return window.JIADI_DOMAIN.physTierFromRate(mode, rate);}
+
+async function adoptPhysicalIds(ids){
+  const list = Array.isArray(ids) ? ids : [];
+  /* 完成页补记：按 result.date；录入中：按盘点日；其它：今天 */
+  const day = (S.view==='checkin' && S.checkin.step===3 && S.checkin.result?.date)
+    ? S.checkin.result.date
+    : physAsOfDay();
+  let n = 0, changed = 0;
+  for(const id of list){
+    const a = ACCOUNTS.find(x=>x.id===id);
+    if(!a || !a.physical) continue;
+    const sug = suggestPhysical(a, day);
+    if(!sug) continue;
+    const same = Math.abs(roundMoney(sug.amount - a.amount)) < 0.01;
+    /* 金额相同也写入：刷新估值日、清陈旧，相当于「确认当前估值仍有效」 */
+    recordBalance(a, sug.amount, day);
+    /* 同步盘点草稿，否则「标记为不变」后的旧值会在提交时盖回采用价 */
+    if(S.checkin && S.checkin.values) S.checkin.values[id] = sug.amount;
+    n++;
+    if(!same) changed++;
+  }
+  if(!n){ toast('所选账户无法采用（可能已不是实物，或暂无建议）'); return false; }
+  /* 盘点完成页采用后：按盘点日口径重写快照（绝不用 TOT，否则补记月会被写成今天总额） */
+  let pendingResultTotal = null;
+  if(S.view==='checkin' && S.checkin.step===3 && S.checkin.result){
+    const snapDay = S.checkin.result.date || day;
+    const month = String(snapDay).slice(0,7);
+    /* 临时对齐盘点日，让 checkinTotals 走补记历史口径 */
+    const prevDate = S.checkin.date;
+    S.checkin.date = snapDay;
+    const snap = checkinTotals(), cats = checkinCategoryTotals();
+    S.checkin.date = prevDate;
+    const row = {month, date:snapDay, A:snap.A, L:snap.L, categories:cats};
+    let base = getSnapshots().slice();
+    if(PREF.dupCheckin==='保留多条'){
+      /* 同日多条时改最后一条（与趋势「取当月最后一个」一致），避免改到早上那条而曲线仍看晚上的 */
+      let idx = -1;
+      for(let i=base.length-1;i>=0;i--){
+        if(base[i].month===month && (base[i].date||'')===snapDay){ idx=i; break; }
+      }
+      if(idx>=0) base[idx]=row; else base.push(row);
+    }else{
+      base = base.filter(sn=>sn.month!==month).concat([row]);
+    }
+    setSnapshots(base);
+    pendingResultTotal = snap.N;
+  }
+  if(!await saveDB()) return false;
+  /* 必须在 normalize/restore 之后再拍 undo.after，否则 stale 剥落/字段重排会导致撤销永远对不上 */
+  if(pendingResultTotal!=null && S.checkin.result) S.checkin.result.total = pendingResultTotal;
+  if(S.checkin.step===3 && S.checkin.undo) S.checkin.undo.after = JSON.stringify(dataState());
+  if(S.checkin.step===3 && S.checkin.result) persistCheckinDone();
+  logIt('采用实物建议', n + ' 个账户' + (changed ? ` · ${changed} 条改价` : ' · 仅确认'));
+  toast(changed ? `已采用 ${n} 条实物建议` : `已确认 ${n} 条（估值未变，已刷新日期）`);
+  return true;
+}
 
 function validateImport(o){ try{ normalizeData(o); return null; }catch(e){ return e.message; } }
 async function applyImport(o){
@@ -3110,25 +3460,62 @@ function accountFormDrawer(id, presetMember){
   const isNew = !id;
   const a = isNew
     ? { id:'a'+randHex(12), name:'', cat:'现金', member:presetMember||(MEMBERS[0]&&MEMBERS[0].name)||'我',
-        amount:0, prev:0, date:todayStr(), opened:todayStr(), due:'', note:'', inNet:true, remind:true, months:1, isDebt:false }
+        amount:0, prev:0, date:todayStr(), opened:todayStr(), due:'', note:'', inNet:true, remind:true, months:1, isDebt:false,
+        physical:false, physCat:'other', physMode:'depreciate', physRate:0.2, cost:null, costDate:todayStr() }
     : ACCOUNTS.find(x=>x.id===id);
   if(!a) return;
   let inNet = (a.closed ? a.closedInNet : a.inNet) !== false, remind = a.remind !== false;
+  let physical = !!a.physical;
+  let physMode = a.physMode || 'depreciate';
+  let physRate = a.physical ? (a.physRate ?? 0.2) : 0.2;
+  let physAdopted = false; /* 点过「采用」：保存时即使金额不变也刷新估值日 */
+  let physAmtEdited = !isNew; /* 新建时估值跟随购入价；用户改过估值后不再跟 */
+  if(physMode==='flat') physRate = 0;
+
+  const catOpts = () => PHYS_CATALOG.map(c=>`<option value="${esc(c.id)}" ${ (a.physCat||'other')===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  const modeOpts = [['depreciate','折旧'],['flat','持平'],['appreciate','增值']].map(([v,l])=>`<option value="${v}" ${physMode===v?'selected':''}>${l}</option>`).join('');
+  const tier = physMode==='flat' ? 'mid' : (physTierFromRate(physMode, physRate)||'mid');
 
   openDrawer({
     title: isNew ? '新增账户' : '编辑账户',
-    sub: isNew ? '创建后可在「盘点」里录入余额' : `${esc(a.cat)} · ${esc(a.member)}`,
+    sub: isNew ? '' : `${esc(a.cat)} · ${esc(a.member)}${physical?' · 实物':''}`,
     body: `
       <div class="sec">基本信息</div>
       <div style="padding:0 20px 10px"><input class="fld" id="f_name" placeholder="账户名称，如「招行储蓄卡」" value="${esc(a.name)}"></div>
       <div class="kv"><span class="k">类别</span><span class="v text">
         <select class="sel" id="f_cat">${CATS.concat(['负债']).map(c=>`<option ${a.cat===c?'selected':''}>${c}</option>`).join('')}</select></span></div>
+      <div class="kv" id="f_phys_row"><span class="k">实物资产</span>
+        <span class="v text"><button class="switch ${physical?'on':''}" id="f_physical" aria-label="实物资产" aria-pressed="${physical}"></button></span></div>
       <div class="kv"><span class="k">归属成员</span><span class="v text">
         <select class="sel" id="f_member">${(MEMBERS.length ? MEMBERS : [{name:a.member}]).map(m=>`<option ${a.member===m.name?'selected':''}>${esc(m.name)}</option>`).join('')}</select></span></div>
-      <div class="kv"><span class="k">当前余额</span><span class="v"><input class="fld" id="f_amount" style="width:150px;text-align:right" value="${a.amount}"></span></div>
-      ${isNew ? '' : `<div class="kv"><span class="k">上次余额</span><span class="v">${fmtY(a.prev)}</span></div>`}
-      <div class="kv"><span class="k">到期日</span><span class="v"><input class="fld" id="f_due" type="date" style="width:170px" value="${esc(a.due||'')}"></span></div>
-      <div class="kv"><span class="k">备注</span><span class="v"><input class="fld" id="f_note" style="width:210px" value="${esc(a.note||'')}"></span></div>
+      <div class="kv"><span class="k">备注</span><span class="v"><input class="fld" id="f_note" style="width:210px" value="${esc(a.note||'')}" placeholder="可选"></span></div>
+
+      <div id="f_bank_block" style="${physical?'display:none':''}">
+        <div class="sec">余额</div>
+        <div class="kv" id="f_amount_row"><span class="k">当前余额</span><span class="v"><input class="fld" id="f_amount_bank" style="width:150px;text-align:right" value="${physical?'':a.amount}" placeholder="0"></span></div>
+        ${isNew ? '' : `<div class="kv"><span class="k">上次余额</span><span class="v">${fmtY(a.prev)}</span></div>`}
+        <div class="kv" id="f_due_row"><span class="k">到期日</span><span class="v"><input class="fld" id="f_due" type="date" style="width:170px" value="${esc(a.due||'')}"></span></div>
+        <div class="hint" style="margin:0 20px 8px">有明确到期才填，活期可留空</div>
+      </div>
+
+      <div id="f_phys_block" style="${physical?'':'display:none'}">
+        <div class="sec">实物估值</div>
+        <div class="kv"><span class="k">品类</span><span class="v text"><select class="sel" id="f_physCat">${catOpts()}</select>
+          <button type="button" class="btn ghost sm" id="f_physManage" style="margin-left:6px">管理</button></span></div>
+        <div class="kv"><span class="k">方向</span><span class="v text"><select class="sel" id="f_physMode">${modeOpts}</select></span></div>
+        <div class="kv" id="f_tier_row"><span class="k">速度档位</span><span class="v text">
+          <select class="sel" id="f_physTier">
+            <option value="slow" ${tier==='slow'?'selected':''}>慢</option>
+            <option value="mid" ${tier==='mid'?'selected':''}>中</option>
+            <option value="fast" ${tier==='fast'?'selected':''}>快</option>
+          </select></span></div>
+        <div class="kv"><span class="k">成本/购入价</span><span class="v"><input class="fld" id="f_cost" style="width:150px;text-align:right" value="${a.cost!=null?a.cost:''}" placeholder="当时实付"></span></div>
+        <div class="kv"><span class="k">购入日</span><span class="v"><input class="fld" id="f_costDate" type="date" style="width:170px" value="${esc(a.costDate||a.opened||todayStr())}"></span></div>
+        <div class="kv"><span class="k">当前估值</span><span class="v"><input class="fld" id="f_amount_phys" style="width:150px;text-align:right" value="${physical?a.amount:''}" placeholder="进净值"></span></div>
+        ${isNew ? '' : `<div class="kv"><span class="k">上次估值</span><span class="v">${fmtY(a.prev)}</span></div>`}
+        <div class="kv"><span class="k">建议估值</span><span class="v text" id="f_sug_wrap"><span id="f_sug_text" class="mut">—</span>
+          <button type="button" class="btn sm" id="f_adopt" style="margin-left:8px">采用</button></span></div>
+      </div>
 
       <div class="sec">属性</div>
       <div class="kv"><span class="k">计入净值</span>
@@ -3141,36 +3528,165 @@ function accountFormDrawer(id, presetMember){
       : `<button class="btn primary sm" id="f_save">保存</button><button class="btn sm danger" id="f_del">删除账户</button>`
   });
 
+  const amountEl = ()=> physical ? $('#f_amount_phys') : $('#f_amount_bank');
+  const syncPhysUi = ()=>{
+    const debt = $('#f_cat').value === '负债';
+    const row = $('#f_phys_row'), sw = $('#f_physical');
+    if(row) row.style.display = debt ? 'none' : '';
+    if(debt){
+      physical = false;
+      if(sw){ sw.classList.remove('on'); sw.setAttribute('aria-pressed','false'); }
+    }
+    const on = physical && !debt;
+    if(sw){ sw.classList.toggle('on', on); sw.setAttribute('aria-pressed', on?'true':'false'); }
+    $('#f_bank_block').style.display = on ? 'none' : '';
+    $('#f_phys_block').style.display = on ? '' : 'none';
+    $('#f_tier_row').style.display = physMode === 'flat' ? 'none' : '';
+    const nameInp = $('#f_name'), noteInp = $('#f_note');
+    if(nameInp) nameInp.placeholder = on ? '如「家里的车」「自住房」「iPhone」' : '账户名称，如「招行储蓄卡」';
+    if(noteInp) noteInp.placeholder = on ? '型号、车牌等' : '可选';
+    /* 切换时以当前可见框为准，始终同步到另一框，避免新建时 bank=0 卡住估值 */
+    const bank = $('#f_amount_bank'), phys = $('#f_amount_phys');
+    if(bank && phys){
+      if(on) phys.value = (bank.value||'').trim() === '' ? (phys.value||'') : bank.value;
+      else bank.value = (phys.value||'').trim() === '' ? (bank.value||'') : phys.value;
+    }
+    refreshSug();
+  };
+  const draftAccount = ()=>{
+    const el = amountEl();
+    const amount = parseAmount(el ? el.value : '');
+    const costRaw = ($('#f_cost').value||'').trim();
+    const cost = costRaw==='' ? null : parseAmount(costRaw);
+    return {
+      physical, physCat: $('#f_physCat').value, physMode, physRate: physMode==='flat'?0:physRateFromTier(physMode, $('#f_physTier').value),
+      amount: amount===null ? a.amount : amount, date: a.date || todayStr(), opened: a.opened || todayStr(),
+      cost: cost===null && costRaw!=='' ? undefined : cost,
+      costDate: $('#f_costDate').value || todayStr(),
+    };
+  };
+  const refreshSug = ()=>{
+    if(!physical){ const t=$('#f_sug_text'); if(t) t.textContent = '—'; return; }
+    const d = draftAccount();
+    if(d.cost === undefined){ $('#f_sug_text').textContent = '购入价无效'; return; }
+    const sug = suggestPhysical(d);
+    if(!sug){ $('#f_sug_text').textContent = '—'; return; }
+    $('#f_sug_text').innerHTML = `约 <b>¥${fmtY(sug.amount)}</b><span class="mut"> · ${esc(sug.label)}${sug.clamped?' · 已按上下限调整':''}</span>`;
+  };
+
   $('#f_innet').onclick = function(){ inNet = !inNet; this.classList.toggle('on', inNet); this.setAttribute('aria-pressed', inNet); };
   $('#f_remind').onclick = function(){ remind = !remind; this.classList.toggle('on', remind); this.setAttribute('aria-pressed', remind); };
-  $('#f_cat').onchange = function(){
-    $('#f_save').dataset.debt = String(this.value === '负债');
+  $('#f_physical').onclick = function(){
+    physical = !physical;
+    this.classList.toggle('on', physical);
+    this.setAttribute('aria-pressed', physical ? 'true' : 'false');
+    if(physical && $('#f_cat').value !== '固定资产' && $('#f_cat').value !== '负债') $('#f_cat').value = '固定资产';
+    syncPhysUi();
   };
+  $('#f_cat').onchange = ()=> syncPhysUi();
+  $('#f_physMode').onchange = function(){
+    physMode = this.value;
+    if(physMode==='flat') physRate = 0;
+    else physRate = physRateFromTier(physMode, $('#f_physTier').value);
+    syncPhysUi();
+  };
+  $('#f_physTier').onchange = ()=>{ physRate = physRateFromTier(physMode, $('#f_physTier').value); refreshSug(); };
+  $('#f_physCat').onchange = function(){
+    const c = PHYS_CATALOG.find(x=>x.id===this.value);
+    /* 仅新建时联动品类默认方向/档位/提醒，编辑已有账户不偷偷改参数 */
+    if(c && isNew){
+      physMode = c.defaultMode; physRate = c.defaultRate;
+      $('#f_physMode').value = physMode;
+      if(physMode!=='flat') $('#f_physTier').value = physTierFromRate(physMode, physRate)||'mid';
+      if(c.id==='home'){ remind = false; $('#f_remind').classList.toggle('on', false); $('#f_remind').setAttribute('aria-pressed','false'); }
+      else { remind = true; $('#f_remind').classList.toggle('on', true); $('#f_remind').setAttribute('aria-pressed','true'); }
+    }
+    syncPhysUi();
+  };
+  const physAmtEl = $('#f_amount_phys');
+  if(physAmtEl) physAmtEl.oninput = ()=>{ physAmtEdited = true; refreshSug(); };
+  const costDateEl = $('#f_costDate');
+  if(costDateEl) costDateEl.oninput = refreshSug;
+  const costEl = $('#f_cost');
+  if(costEl) costEl.oninput = ()=>{
+    if(isNew && physical && !physAmtEdited){
+      const cost = parseAmount(costEl.value);
+      const physAmt = $('#f_amount_phys');
+      if(cost!==null && physAmt) physAmt.value = String(cost);
+    }
+    refreshSug();
+  };
+  $('#f_adopt').onclick = ()=>{
+    const d = draftAccount();
+    if(d.cost === undefined){ toast('购入价格式无效'); return; }
+    const sug = suggestPhysical(d);
+    if(!sug){ toast('暂无建议'); return; }
+    const physAmt = $('#f_amount_phys');
+    const cur = parseAmount(physAmt ? physAmt.value : '');
+    const same = cur !== null && Math.abs(roundMoney(sug.amount - cur)) < 0.01;
+    if(physAmt) physAmt.value = String(sug.amount);
+    physAdopted = true;
+    physAmtEdited = true;
+    refreshSug();
+    toast(same ? '建议与当前估值相同，保存后将刷新估值日' : '已写入当前估值，保存后生效（成本不变）');
+  };
+  $('#f_physManage').onclick = ()=> physCatalogDrawer();
+  syncPhysUi();
 
   $('#f_save').onclick = async()=>{
     const name = ($('#f_name').value||'').trim();
     if(name.length>120 || $('#f_note').value.length>1000){toast('名称最多 120 字，备注最多 1000 字');return;}
     if(!name){ toast('请填写账户名称'); $('#f_name').focus(); return; }
-    const amount = parseAmount($('#f_amount').value);
-    if(amount===null){ toast('余额请填 0 至一万亿元的数字，最多两位小数'); return; }
+    const amount = parseAmount(amountEl().value);
+    if(amount===null){ toast(physical ? '当前估值请填 0 至一万亿元的数字，最多两位小数' : '余额请填 0 至一万亿元的数字，最多两位小数'); return; }
     const cat = $('#f_cat').value;
+    if(physical && cat==='负债'){ toast('负债不能标为实物'); return; }
     const patch = {
       name, cat, member: $('#f_member').value.trim() || '共同',
-      amount, due: $('#f_due').value, note: ($('#f_note').value||'').trim(),
+      amount, due: physical ? '' : ($('#f_due').value||''), note: ($('#f_note').value||'').trim(),
       inNet, remind, isDebt: cat === '负债'
     };
+    if(physical){
+      const costRaw = ($('#f_cost').value||'').trim();
+      const cost = costRaw==='' ? null : parseAmount(costRaw);
+      if(costRaw!=='' && cost===null){ toast('成本/购入价格式无效'); return; }
+      if(cost === 0){ toast('购入价不能为 0；赠品请留空购入价'); return; }
+      patch.physical = true;
+      patch.physCat = $('#f_physCat').value;
+      patch.physMode = $('#f_physMode').value;
+      /* 用内存里的 physRate：仅用户改方向/档位时更新，避免只改备注就把导入的自定义年化打成档位近似值 */
+      patch.physRate = patch.physMode==='flat' ? 0 : physRate;
+      if(cost!=null && cost>0){ patch.cost = cost; patch.costDate = $('#f_costDate').value || todayStr(); }
+      else { patch.cost = undefined; patch.costDate = undefined; }
+      if(patch.physCat==='car') toast('提示：车辆是资产，车贷请单独用负债账户记录');
+    }else{
+      patch.physical = false;
+      delete patch.physCat; delete patch.physMode; delete patch.physRate; delete patch.cost; delete patch.costDate;
+    }
     if(isNew){
       if(!MEMBERS.some(m=>m.name===patch.member)) MEMBERS.push({name:patch.member,color:'#2F4B6E',colorDark:'#8FB4DA',shared:patch.member==='共同'});
-      ACCOUNTS.push(Object.assign({}, a, patch, { prev: amount, date: todayStr(), opened: todayStr(), stale: false, history:[{ date: todayStr(), amount }] }));
+      const row = Object.assign({}, a, patch, { prev: amount, date: todayStr(), opened: todayStr(), stale: false, history:[{ date: todayStr(), amount }] });
+      if(!physical){ delete row.physical; delete row.physCat; delete row.physMode; delete row.physRate; delete row.cost; delete row.costDate; delete row.physAnchor; }
+      else if(row.cost==null){ delete row.cost; delete row.costDate; row.physAnchor = todayStr(); }
+      else delete row.physAnchor;
+      ACCOUNTS.push(row);
     }else{
-      if(amount !== a.amount) recordBalance(a,amount);
-      Object.assign(a, patch);
+      var overwroteSameDay=false;
+      if(amount !== a.amount || (physical && physAdopted)) overwroteSameDay=!!recordBalance(a, amount);
+      if(!physical){
+        delete a.physical; delete a.physCat; delete a.physMode; delete a.physRate; delete a.cost; delete a.costDate; delete a.physAnchor;
+        Object.assign(a, {name:patch.name,cat:patch.cat,member:patch.member,amount:patch.amount,due:patch.due,note:patch.note,inNet:patch.inNet,remind:patch.remind,isDebt:patch.isDebt});
+      }else{
+        Object.assign(a, patch);
+        if(patch.cost==null){ delete a.cost; delete a.costDate; if(!a.physAnchor) a.physAnchor = a.date || todayStr(); }
+        else delete a.physAnchor;
+      }
       if(a.closed){a.closedInNet=inNet;a.inNet=false;}
     }
     if(!await saveDB()) return;
     logIt(isNew ? '创建账户' : '编辑账户', name);
     closeDrawer(); renderAll();
-    toast(isNew ? `已创建「${name}」` : '已保存');
+    toast(isNew ? `已创建「${name}」` : (overwroteSameDay ? '已保存（覆盖同日历史）' : '已保存'));
   };
 
   if(!isNew){
@@ -3181,6 +3697,113 @@ function accountFormDrawer(id, presetMember){
       onOk: async()=>{ ACCOUNTS = ACCOUNTS.filter(x=>x.id!==a.id); if(!await saveDB()) return; logIt('删除账户', a.name); closeDrawer(); renderAll(); toast('账户已删除'); }
     });
   }
+}
+
+function physCatalogDrawer(){
+  const rows = () => PHYS_CATALOG.map(c=>{
+    const used = ACCOUNTS.filter(a=>a.physical && a.physCat===c.id).length;
+    const modeL = c.defaultMode==='flat'?'持平':c.defaultMode==='appreciate'?'增值':'折旧';
+    const bound = [c.minRule?`下限${c.minRule.type==='ratio'?(c.minRule.value*100).toFixed(0)+'%':'¥'+c.minRule.value}`:'', c.maxRule?`上限${c.maxRule.type==='ratio'?(c.maxRule.value*100).toFixed(0)+'%':'¥'+c.maxRule.value}`:''].filter(Boolean).join(' · ');
+    return `<div class="lrow" data-cid="${esc(c.id)}">
+      <span class="nm" style="flex:1">${esc(c.name)}${c.builtin?'<em>内置</em>':''}<em>${modeL}${c.defaultMode==='flat'?'':(' · '+(c.defaultRate*100).toFixed(0)+'%/年')}</em>${bound?`<em>${esc(bound)}</em>`:''}</span>
+      <span class="mut" style="flex:0 0 52px;text-align:right">${used} 户</span>
+      ${c.builtin?'':`<button class="btn ghost sm" data-edit="${esc(c.id)}">编辑</button><button class="btn ghost sm danger" data-del="${esc(c.id)}" ${used?'disabled':''}>删</button>`}
+      ${c.builtin?`<button class="btn ghost sm" data-bound="${esc(c.id)}">边界</button>`:''}
+    </div>`;
+  }).join('');
+  openDrawer({
+    title:'实物品类',
+    sub:'跟账本走 · 自定义可设默认方向与上下限',
+    body:`<div class="sec">品类列表</div><div class="list" style="padding:0 8px">${rows()}</div>
+      <div class="sec">新建自定义</div>
+      <div class="kv"><span class="k">名称</span><span class="v"><input class="fld" id="pc_name" style="width:180px" placeholder="如「镜头」"></span></div>
+      <div class="kv"><span class="k">方向</span><span class="v text"><select class="sel" id="pc_mode"><option value="depreciate">折旧</option><option value="flat">持平</option><option value="appreciate">增值</option></select></span></div>
+      <div class="kv"><span class="k">档位</span><span class="v text"><select class="sel" id="pc_tier"><option value="slow">慢</option><option value="mid" selected>中</option><option value="fast">快</option></select></span></div>
+      <div class="kv"><span class="k">下限</span><span class="v text"><select class="sel" id="pc_minT"><option value="">全局</option><option value="ratio">购入价×%</option><option value="abs">固定金额</option></select>
+        <input class="fld" id="pc_minV" style="width:90px;margin-left:6px" placeholder="如 5 表示 5%"></span></div>
+      <div class="kv"><span class="k">上限</span><span class="v text"><select class="sel" id="pc_maxT"><option value="">全局</option><option value="ratio">购入价×%</option><option value="abs">固定金额</option></select>
+        <input class="fld" id="pc_maxV" style="width:90px;margin-left:6px" placeholder="如 120 表示 120%"></span></div>
+      <div style="padding:8px 20px 16px"><button class="btn primary sm" id="pc_add">添加品类</button></div>
+      <div class="hint" style="margin:0 20px 16px">建议非成交价。有账户占用的自定义品类不能删除。</div>`,
+    foot:`<button class="btn sm" id="pc_close">完成</button>`
+  });
+  const parseRule = (tSel, vSel)=>{
+    const t = $(tSel).value; if(!t) return undefined;
+    if(t==='ratio'){
+      const n = Number($(vSel).value);
+      if(!Number.isFinite(n) || n < 0 || n > 1000) return 'bad';
+      return {type:t, value: Math.round(n) / 100}; /* 一律按百分数：5 → 5% */
+    }
+    const v = parseAmount($(vSel).value);
+    if(v===null) return 'bad';
+    return {type:t, value:v};
+  };
+  $('#pc_add').onclick = async()=>{
+    const name = ($('#pc_name').value||'').trim();
+    if(!name){ toast('请填写名称'); return; }
+    const mode = $('#pc_mode').value;
+    const rate = mode==='flat'?0:physRateFromTier(mode, $('#pc_tier').value);
+    const minRule = parseRule('#pc_minT','#pc_minV');
+    const maxRule = parseRule('#pc_maxT','#pc_maxV');
+    if(minRule==='bad'||maxRule==='bad'){ toast('上下限数值无效'); return; }
+    const id = 'custom-'+randHex(8);
+    PHYS_CATALOG = PHYS_CATALOG.concat([{id, name, defaultMode:mode, defaultRate:rate, builtin:false, ...(minRule?{minRule}:{}) , ...(maxRule?{maxRule}:{})}]);
+    if(!await saveDB()) return;
+    logIt('添加实物品类', name);
+    physCatalogDrawer();
+  };
+  $('#pc_close').onclick = ()=> closeDrawer();
+  $$('#drawer [data-del]').forEach(btn=> btn.onclick = async()=>{
+    const id = btn.dataset.del;
+    if(ACCOUNTS.some(a=>a.physical && a.physCat===id)){ toast('仍有账户使用该品类'); return; }
+    PHYS_CATALOG = PHYS_CATALOG.filter(c=>c.id!==id);
+    if(!await saveDB()) return;
+    logIt('删除实物品类', id);
+    physCatalogDrawer();
+  });
+  $$('#drawer [data-bound], #drawer [data-edit]').forEach(btn=> btn.onclick = ()=>{
+    const id = btn.dataset.bound || btn.dataset.edit;
+    const c = PHYS_CATALOG.find(x=>x.id===id); if(!c) return;
+    modal({
+      title: (c.builtin?'边界 · ':'编辑 · ')+c.name,
+      desc: `<div class="kv"><span class="k">下限</span><span class="v text"><select class="sel" id="m_minT"><option value="">全局</option><option value="ratio" ${c.minRule?.type==='ratio'?'selected':''}>购入价×%</option><option value="abs" ${c.minRule?.type==='abs'?'selected':''}>固定金额</option></select>
+        <input class="fld" id="m_minV" style="width:90px;margin-left:6px" value="${c.minRule? (c.minRule.type==='ratio'?c.minRule.value*100:c.minRule.value):''}"></span></div>
+        <div class="kv"><span class="k">上限</span><span class="v text"><select class="sel" id="m_maxT"><option value="">全局</option><option value="ratio" ${c.maxRule?.type==='ratio'?'selected':''}>购入价×%</option><option value="abs" ${c.maxRule?.type==='abs'?'selected':''}>固定金额</option></select>
+        <input class="fld" id="m_maxV" style="width:90px;margin-left:6px" value="${c.maxRule? (c.maxRule.type==='ratio'?c.maxRule.value*100:c.maxRule.value):''}"></span></div>
+        ${c.builtin?'':`<div class="kv"><span class="k">名称</span><span class="v"><input class="fld" id="m_name" value="${esc(c.name)}"></span></div>
+        <div class="kv"><span class="k">方向</span><span class="v text"><select class="sel" id="m_mode"><option value="depreciate" ${c.defaultMode==='depreciate'?'selected':''}>折旧</option><option value="flat" ${c.defaultMode==='flat'?'selected':''}>持平</option><option value="appreciate" ${c.defaultMode==='appreciate'?'selected':''}>增值</option></select></span></div>
+        <div class="kv"><span class="k">档位</span><span class="v text"><select class="sel" id="m_tier"><option value="slow">慢</option><option value="mid" selected>中</option><option value="fast">快</option></select></span></div>`}`,
+      okText:'保存',
+      onOk: async()=>{
+        const minT=$('#m_minT').value, maxT=$('#m_maxT').value;
+        let minRule, maxRule;
+        if(minT){
+          if(minT==='ratio'){ const n=Number($('#m_minV').value); if(!Number.isFinite(n)||n<0||n>1000){toast('下限无效');return false;} minRule={type:minT,value:Math.round(n)/100}; }
+          else { const v=parseAmount($('#m_minV').value); if(v===null){toast('下限无效');return false;} minRule={type:minT,value:v}; }
+        }
+        if(maxT){
+          if(maxT==='ratio'){ const n=Number($('#m_maxV').value); if(!Number.isFinite(n)||n<0||n>1000){toast('上限无效');return false;} maxRule={type:maxT,value:Math.round(n)/100}; }
+          else { const v=parseAmount($('#m_maxV').value); if(v===null){toast('上限无效');return false;} maxRule={type:maxT,value:v}; }
+        }
+        PHYS_CATALOG = PHYS_CATALOG.map(x=>{
+          if(x.id!==id) return x;
+          const next = {...x};
+          if(minRule) next.minRule=minRule; else delete next.minRule;
+          if(maxRule) next.maxRule=maxRule; else delete next.maxRule;
+          if(!x.builtin){
+            next.name = ($('#m_name').value||x.name).trim() || x.name;
+            next.defaultMode = $('#m_mode').value;
+            next.defaultRate = next.defaultMode==='flat'?0:physRateFromTier(next.defaultMode, $('#m_tier').value);
+          }
+          return next;
+        });
+        if(!await saveDB()) return false;
+        logIt('更新实物品类', c.name);
+        physCatalogDrawer();
+      }
+    });
+    if(!c.builtin && c.defaultMode!=='flat') setTimeout(()=>{ const t=$('#m_tier'); if(t) t.value = physTierFromRate(c.defaultMode, c.defaultRate)||'mid'; }, 0);
+  });
 }
 
 /* =========================================================
@@ -3249,14 +3872,16 @@ function accountDrawer(id){
     if(S.privacy){ toast('隐私遮罩开启中，关闭后可编辑'); return; }
     const n = parseAmount($('#quickVal').value);
     if(n===null){ toast('请输入有效的非负金额，最多两位小数'); return; }
-    if(n===a.amount){ toast('余额未变化'); return; }
-    recordBalance(a,n);
+    if(n===a.amount){ toast(a.physical ? '估值未变化' : '余额未变化'); return; }
+    const overwroteSameDay=!!recordBalance(a,n);
     if(!await saveDB()) return;
-    logIt('改本期值', `${a.name} → ${fmtY(n)}`);
+    logIt('改本期值', `${a.name} → ${fmtY(n)}`+(overwroteSameDay?' · 覆盖同日':'') );
 
     closeDrawer();
     renderAll();
-    toast(S.privacy ? '已保存 · 金额已遮罩' : '已保存 · 净值已更新为 ¥' + fmtY(TOT().N));
+    toast(overwroteSameDay
+      ? (S.privacy ? '已保存并覆盖同日记录 · 金额已遮罩' : '已保存并覆盖同日记录 · 净值 ¥' + fmtY(TOT().N))
+      : (S.privacy ? '已保存 · 金额已遮罩' : '已保存 · 净值已更新为 ¥' + fmtY(TOT().N)));
   };
 }
 function memberDrawer(name){
@@ -3472,8 +4097,11 @@ function snapshotDrawer(idx){
   const s=series(), month=s.labels[idx];
   if(!month) return;
   const records=getSnapshots().filter(sn=>sn.month===month);
-  openDrawer({title:month+' 快照',sub:records.length?`${records.length} 条已保存记录 · 当前代表点：${esc(PREF.multiPoint)}`:'当前余额汇总 · 尚未保存月度快照',
-    body:`<div class="kv"><span class="k">总资产</span><span class="v">¥${fmtY(s.A[idx])}</span></div><div class="kv"><span class="k">总负债</span><span class="v">¥${fmtY(s.L[idx])}</span></div><div class="kv"><span class="k">净资产</span><span class="v">¥${fmtY(s.N[idx])}</span></div><div class="kv"><span class="k">负债率</span><span class="v">${s.A[idx]? (s.L[idx]/s.A[idx]*100).toFixed(1)+'%':'—'}</span></div><div class="sec">已保存记录</div><div class="list">${records.map(sn=>`<div class="lrow"><span class="nm">${esc(sn.date||sn.month+'（未记录具体日期）')}</span><span class="amt">净值 ${fmtY(sn.A-sn.L)}</span></div>`).join('')||'<div class="hint" style="padding:16px">盘点提交后才有记录。</div>'}</div>`,
+  const isLive = !records.length || !!(s.live && s.live[idx]);
+  openDrawer({title:month+' 快照',sub:records.length
+      ? `${records.length} 条已保存记录 · 当前代表点：${esc(PREF.multiPoint)}`
+      : '曲线上的本月点是实时余额占位 · 尚未保存月度快照',
+    body:`<div class="kv"><span class="k">总资产</span><span class="v">¥${fmtY(s.A[idx])}</span></div><div class="kv"><span class="k">总负债</span><span class="v">¥${fmtY(s.L[idx])}</span></div><div class="kv"><span class="k">净资产</span><span class="v">¥${fmtY(s.N[idx])}</span></div><div class="kv"><span class="k">负债率</span><span class="v">${s.A[idx]? (s.L[idx]/s.A[idx]*100).toFixed(1)+'%':'—'}</span></div><div class="sec">${records.length?'已保存记录':'说明'}</div><div class="list">${records.map(sn=>`<div class="lrow"><span class="nm">${esc(sn.date||sn.month+'（未记录具体日期）')}</span><span class="amt">净值 ${fmtY(sn.A-sn.L)}</span></div>`).join('')||`<div class="hint" style="padding:16px">${isLive?'这是按当前账户余额画出的占位点，盘点提交后才会有正式快照。':'盘点提交后才有记录。'}</div>`}</div>`,
     foot: records.length ? `<button class="btn sm danger" id="delPeriod">删除这一期</button>` : ''});
   const dp=$('#delPeriod'); if(dp) dp.onclick = ()=> deletePeriod(month);
 }
@@ -3660,13 +4288,26 @@ function renderCurrent(){
   applyPrivacy();
 }
 
-/* 未提交盘点草稿：交给 shared-client 在锁定前存到服务端、解锁后取回 */
+/* 未提交盘点草稿：交给 shared-client 防抖存 / 锁定前存；解锁后取回。不依赖当前 view */
+function checkinDraftValues(){
+  const vals=S.checkin?.values||{};
+  const out=Object.create(null);
+  for(const k of Object.keys(vals)){
+    const v=vals[k];
+    if(typeof v==='number' && Number.isFinite(v) && v>=0) out[k]=v; /* 跳过 null/非法，不整份放弃 */
+  }
+  return out;
+}
 window.jiadiGetDraft=()=>{
   try{
-    if(!(S.view==='checkin')) return null;
-    const vals=S.checkin.values||{};
-    if(!Object.keys(vals).length && S.checkin.step===1) return null;
-    return {step:S.checkin.step,date:S.checkin.date||todayStr(),jumpsOk:!!S.checkin.jumpsOk,values:vals};
+    const values=checkinDraftValues();
+    const step=Number(S.checkin?.step)||1;
+    if(step>2) return null; /* 完成页不需要草稿 */
+    const date=S.checkin.date||todayStr();
+    /* 有金额、停在确认步、或已改成非今天（补记意图）都算有效草稿 */
+    const meaningful = Object.keys(values).length>0 || step===2 || date!==todayStr();
+    if(!meaningful) return null;
+    return {step:Math.min(Math.max(step,1),2),date,jumpsOk:!!S.checkin.jumpsOk,values};
   }catch(e){ return null; }
 };
 window.jiadiSetDraft=d=>{
@@ -3681,30 +4322,45 @@ window.jiadiSetDraft=d=>{
     const alive=new Set(ACCOUNTS.map(a=>a.id));      // 只恢复仍然存在的账户
     for(const k of Object.keys(d.values)){
       const v=d.values[k];
-      if(typeof v!=='number'||!Number.isFinite(v)||v<0)return false;
+      if(typeof v!=='number'||!Number.isFinite(v)||v<0)continue; /* 跳过脏项，不整份拒收 */
       if(alive.size && !alive.has(k))continue;        // 账户已删除/已归档：丢弃该条
       values[k]=v;
-      if(++n>500)return false;
+      if(++n>500)break;
     }
-    if(!n){ try{window.jiadiClearDraft?.();}catch{} return false; }   // 没有有效条目就当没有草稿
-    S.checkin={step,date:d.date,jumpsOk:d.jumpsOk===true,values};
+    /* 允许空 values：补记只改了日期、或确认步沿用默认值 */
+    if(!n && step===1 && d.date===todayStr()){ try{window.jiadiClearDraft?.();}catch{} return false; }
+    S.checkin={step,date:d.date,jumpsOk:d.jumpsOk===true,values,forceNew:true,showPhysPending:false,physPendingAutoOpened:false,physChecked:Object.create(null)};
     show('checkin');        // 必须走 show()：它才会切 .view 的 is-active、导航高亮和 hash
     toast('已恢复上次未提交的盘点草稿');
     return true;
   }catch(e){ return false; }
 };
-window.jiadiClearDraft=()=>{
-  try{ return window.JIADI_SHARED?.request?.('/api/draft',{method:'DELETE'}); }catch(e){ return null; }
+/* 共享模式由 shared-client 覆盖为带 draftGen 的实现；本地/测试回退到直接 DELETE */
+if(typeof window.jiadiClearDraft!=='function'){
+  window.jiadiClearDraft=()=>{
+    try{ return window.JIADI_SHARED?.request?.('/api/draft',{method:'DELETE'}); }catch(e){ return null; }
+  };
+}
+window.jiadiHasDraft=()=>{
+  if(savingDB || !!document.querySelector('#drawer.on,#modalMask.on')) return true;
+  const vals=checkinDraftValues();
+  const step=Number(S.checkin?.step)||1;
+  /* step3 完成页带撤销：也算未结束会话，禁止后台 sync 静默清掉 */
+  if(step===3 && (S.checkin.result || S.checkin.undo)) return true;
+  const date=S.checkin?.date||todayStr();
+  return step===2 || Object.keys(vals).length>0 || (step===1 && date!==todayStr());
 };
-window.jiadiHasDraft=()=>savingDB || !!document.querySelector('#drawer.on,#modalMask.on') || (S.view==='checkin' && (S.checkin.step===2 || Object.keys(S.checkin.values).length>0));
 window.jiadiEndSession=()=>{S.privacy=true;closeDrawer();dismissModal();hideOnb();};
 window.jiadiApplyRemote=result=>{
-  /* 远程变更会重建账户，正在填的盘点必须重置；但绝不能静默丢——先记下来再告知 */
-  const lostDraft = S.view==='checkin' && Object.keys(S.checkin.values||{}).length>0;
+  /* 远程变更会重建账户，正在填的盘点必须重置；但绝不能静默丢——先记下来再告知（不限当前 view） */
+  const step=Number(S.checkin?.step)||1;
+  const lostDraft = Object.keys(checkinDraftValues()).length>0 || step===2;
+  const lostDone = step===3 && !!(S.checkin.result || S.checkin.undo);
   restoreState(normalizeData(result.ledger));storageRaw=String(result.revision);lastGoodState=clone(dataState());
   uncertainSave=false;
   clearCheckin();closeDrawer();dismissModal();renderCurrent();
   if(lostDraft) toast('账本已在其他设备更新，正在填写的盘点已重置，请重新录入');
+  else if(lostDone) toast('账本已在其他设备更新，完成页与撤销已结束；盘点数据已在账本中');
 };
 window.addEventListener('keydown',e=>{if(window.JIADI_BUSY){e.preventDefault();e.stopImmediatePropagation();}},true);
 
