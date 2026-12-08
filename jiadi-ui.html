@@ -76,7 +76,7 @@
   .theme-btn{margin-left:auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background-color .14s var(--ease),color .14s var(--ease)}
   .theme-btn:hover{background:var(--raised);color:var(--ink)}
   .theme-btn svg{width:15px;height:15px}
-  .side-act{margin-top:auto;display:flex;align-items:center;gap:9px;height:36px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease),border-color .14s var(--ease)}
+  .side-act{display:flex;align-items:center;gap:9px;height:36px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease),border-color .14s var(--ease)}
   .side-act:hover{background:var(--raised);color:var(--ink)}
   .side-act svg{width:16px;height:16px;flex:none;opacity:.8}
   .side-act[aria-pressed="true"]{background:var(--solid);border-color:var(--solid);color:var(--on-solid)}
@@ -85,6 +85,7 @@
   .side-foot:hover{color:var(--ink-2)}
   .side-links{display:flex;flex-direction:column;gap:2px;padding:0 8px}
   .side-links a{display:flex;align-items:center;gap:8px;height:30px;color:var(--mut);font-size:12.5px;text-decoration:none;border-radius:var(--r-sm);padding:0 6px;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.side-links a[href*="support"] svg{fill:#E53935;stroke:#E53935;opacity:1 !important}
   .side-links a:hover{background:var(--raised);color:var(--ink-2)}
   .side-links a svg{width:14px;height:14px;flex:none;opacity:.7}
 
@@ -472,6 +473,9 @@
     .nav-group,.side-foot{display:none}
     .nav-item{white-space:nowrap;flex:none;width:auto}
     .brand span{display:none}
+.side-links-text{display:none}
+.side-act span{display:none}
+
     .main{padding:16px 14px calc(76px + env(safe-area-inset-bottom))}
   }
     @media (max-width:700px){
@@ -688,15 +692,15 @@
     <div class="side-links">
       <a href="https://www.jiadi.lndo.top/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        项目官网
+        <span class="side-links-text">项目官网</span>
       </a>
       <a href="https://www.lndo.top/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        个人主页
+        <span class="side-links-text">个人主页</span>
       </a>
       <a href="https://www.lndo.top/support" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        支持作者
+        <svg viewBox="0 0 24 24" fill="#E53935" stroke="#E53935" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="side-links-text">支持作者</span>
       </a>
     </div>
     <div class="side-foot" id="sideFoot">家庭共享账本<br><span id="sideStat">尚未载入</span></div>
@@ -1363,9 +1367,9 @@ function sha256Hex(msg){
 }
 
 const VAULT_KEY = 'jiadi.privacy.vault';
-/* 密码规则：4–8 位，必须同时包含字母和数字（不区分大小写地校验两种字符、比对时区分大小写） */
-const PIN_RULE = /^(?=.*[A-Za-z])(?=.*\d)\S{4,8}$/;
-const PIN_HINT = '需 4–8 位，且同时包含字母和数字';
+/* 密码规则：至少 6 位，必须同时包含字母和数字（不区分大小写地校验两种字符、比对时区分大小写） */
+const PIN_RULE = /^(?=.*[A-Za-z])(?=.*\d)\S{6,}$/;
+const PIN_HINT = '需 至少 6 位，且同时包含字母和数字';
 const PIN_ITER = 4000;
 let VAULT_MEM = null;
 
@@ -1428,8 +1432,8 @@ function lockOn(){
 function askSetPin(){                        // 首次设置：设完直接开启
   modal({
     title:'设置应用密码',
-    desc:'这是打开「家底」、空闲 15 分钟后解锁、以及加密导出都要用的应用密码。请设置 4–8 位、含字母和数字（区分大小写）。',
-    input:'4–8 位字母+数字', inputType:'password', okText:'设置并开启',
+    desc:'这是打开「家底」、空闲 15 分钟后解锁、以及加密导出都要用的应用密码。请设置 至少 6 位、含字母和数字（区分大小写）。',
+    input:'至少 6 位字母+数字', inputType:'password', okText:'设置并开启',
     validate: v => PIN_RULE.test(v) ? null : PIN_HINT,
     onOk: async v => {
       if(!await setPin(v)) return;
@@ -1469,8 +1473,8 @@ function askPinChange(){                     // 设置里改密码
 function askPinNew(isChange,oldPassword){
   modal({
     title: isChange ? '设置新的应用密码' : '设置应用密码',
-    desc:'4–8 位，需同时包含字母和数字，区分大小写。开启遮罩不需要密码，关闭遮罩每次都要输入。共享账本、遮罩和加密导出共用此密码，只保存加密后的校验值，不存明文。',
-    input:'4–8 位字母+数字', inputType:'password', okText:'保存',
+    desc:'至少 6 位，需同时包含字母和数字，区分大小写。开启遮罩不需要密码，关闭遮罩每次都要输入。共享账本、遮罩和加密导出共用此密码，只保存加密后的校验值，不存明文。',
+    input:'至少 6 位字母+数字', inputType:'password', okText:'保存',
     validate: v => PIN_RULE.test(v) ? null : PIN_HINT,
     onOk: async v => {
       if(!await setPin(v,oldPassword)) return;
@@ -2943,7 +2947,7 @@ function renderCheckin(){
 const SETTINGS = [
   { g:'隐私与遮罩', meta:'锁定当前会话，隐藏全部金额', items:[
     { n:3, name:'隐私遮罩', key:'privacy', desc:'开启不需要密码；关闭需要输入密码。开启后页面锁定在首页', type:'switch' },
-    { n:'—', name:'应用密码', desc:'4–8 位字母+数字。自动上锁后解锁、换设备打开、加密导出都用它；只保存加密后的校验值，不存明文', type:'action', label:'修改密码', act:'pin' },
+    { n:'—', name:'应用密码', desc:'至少 6 位字母+数字。自动上锁后解锁、换设备打开、加密导出都用它；只保存加密后的校验值，不存明文', type:'action', label:'修改密码', act:'pin' },
     { n:'—', name:'忘记密码', desc:'界面不能自助清空密码（否则等于谁都能绕过）。需 NAS 管理员在服务器上操作，账本数据不会丢', type:'action', label:'查看步骤', act:'forgotPin' }
   ]},
   { g:'通用', meta:'影响所有页面', items:[
@@ -3015,6 +3019,11 @@ const SETTINGS = [
   ]},
   { g:'危险区', meta:'不可撤销', items:[
     { n:'—', name:'清空全部数据', desc:'需输入「家底」二字确认', type:'action', label:'清空', act:'wipe', danger:true }
+  ]},
+  { g:'关于', meta:'', items:[
+    { n:'—', name:'项目官网', desc:'jiadi.lndo.top', type:'action', label:'访问', act:'openUrl', url:'https://www.jiadi.lndo.top/' },
+    { n:'—', name:'个人主页', desc:'lndo.top', type:'action', label:'访问', act:'openUrl', url:'https://www.lndo.top/' },
+    { n:'—', name:'支持作者', desc:'lndo.top/support', type:'action', label:'访问', act:'openUrl', url:'https://www.lndo.top/support' }
   ]}
 ];
 function renderSettings(){
@@ -3039,7 +3048,7 @@ function renderSettings(){
                     : it.type==='switch' ? `<button class="switch ${(it.name==='隐私遮罩' ? S.privacy : (it.key ? !!PREF[it.key] : !!it.on))?'on':''}" data-switch="${it.name}" data-key="${it.key||''}" aria-label="${it.name}" aria-pressed="${it.name==='隐私遮罩' ? S.privacy : (it.key ? !!PREF[it.key] : !!it.on)}"></button>`
                     : it.type==='readonly' ? '<span class="badge plain">只读</span>'
                     : it.type==='readonly2' ? `<span class="badge plain">${it.badge||'—'}</span>`
-                    : `<button class="btn sm ${it.danger?'danger':''}" data-act="${it.act}">${it.act==='pin' ? (hasPin() ? '修改密码' : '设置密码') : it.label}</button>`}
+                    : `<button class="btn sm ${it.danger?'danger':''}" data-act="${it.act}" ${it.url ? 'data-url="'+it.url+'"' : ''}>${it.act==='pin' ? (hasPin() ? '修改密码' : '设置密码') : it.label}</button>`}
                   </div>
                 </div>`).join('')}
             </div>
@@ -3093,7 +3102,8 @@ function renderSettings(){
     });
     else if(a === 'pin') askPinChange();
     else if(a === 'forgotPin') showForgotPinHelp();
-    else if(a === 'wipe') modal({
+    else if(a === 'openUrl'){ const url=b.dataset.url; if(url) window.open(url,'_blank'); }
+else if(a === 'wipe') modal({
       title:'清空全部数据', desc:'账户、成员、快照和操作日志全部清空，不可撤销。显示偏好及应用密码保留。请输入 <b>家底</b> 确认。', input:'家底', expect:'家底', placeholder:'家底', okText:'清空', danger:true,
       onOk: async()=>{ ACCOUNTS = []; MEMBERS = []; ARCHIVED = []; setSnapshots([]); GOAL = null; PHYS_CATALOG = window.JIADI_DOMAIN.defaultPhysCatalog(); if(!await saveDB({replaceUnreadable:true,clearLogs:true,reason:'clear'})) return; clearCheckin(); try{await window.jiadiClearDraft?.();}catch{}
         try{if(!SHARED)localStorage.removeItem(LOG_KEY);}catch(e){renderCurrent();toast('账本已清空，但操作日志清理失败：'+e.message);return;}
@@ -4522,7 +4532,7 @@ function onbSteps(){
     pw:true,
     h:'先设一个应用密码',
     p:'已用飞牛 NAS 账号登录。再设一个<span class="em">应用密码</span>，它就是家底的最后一道门：连续 15 分钟没有操作会自动上锁，换浏览器或换设备打开时也要输入它才能看到账本。',
-    list:['4–8 位，且同时包含字母和数字','忘了只能由 NAS 管理员在服务器上跑 scripts/reset-vault.mjs 清掉密码（账本数据不动），界面上不提供自助重置','这一步不能跳过，否则账本等于没有锁']
+    list:['至少 6 位，且同时包含字母和数字','忘了只能由 NAS 管理员在服务器上跑 scripts/reset-vault.mjs 清掉密码（账本数据不动），界面上不提供自助重置','这一步不能跳过，否则账本等于没有锁']
   });
   return steps.concat(ONB);
 }
@@ -4564,8 +4574,8 @@ function renderOnb(){
     <p>${step.p}</p>
     ${step.list.length ? `<ul>${step.list.map(x=>`<li>${x}</li>`).join('')}</ul>` : ''}
     ${pw ? `<div class="onb-pw">
-        <label for="onbPw">应用密码<input id="onbPw" type="password" autocomplete="new-password" placeholder="4–8 位，含字母和数字" maxlength="8"></label>
-        <label for="onbPw2">再输一次<input id="onbPw2" type="password" autocomplete="new-password" placeholder="再输一次" maxlength="8"></label>
+        <label for="onbPw">应用密码<input id="onbPw" type="password" autocomplete="new-password" placeholder="至少 6 位，含字母和数字" ></label>
+        <label for="onbPw2">再输一次<input id="onbPw2" type="password" autocomplete="new-password" placeholder="再输一次" ></label>
         <p class="onb-err" id="onbPwErr" role="alert"></p>
       </div>` : ''}
     ${last && !pw ? `<div style="display:flex;gap:8px;margin-top:6px">
