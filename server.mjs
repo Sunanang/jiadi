@@ -10,7 +10,7 @@ import {CHANNELS, DEFAULT_NOTIFY, normalizeNotifyConfig, mergeMaskedChannels, me
 
 const scrypt=promisify(scryptCallback),pbkdf2=promisify(pbkdf2Callback), root=dirname(fileURLToPath(import.meta.url));
 const empty=()=>({v:1,accounts:[],members:[],archived:[],snapshots:[]});
-const pinRule=/^(?=.*[A-Za-z])(?=.*\d)\S{4,8}$/;
+const pinRule=/^(?=.*[A-Za-z])(?=.*\d)\S{6,}$/;   // 至少 6 位、含字母与数字，不再限制上限
 const MAX_BODY=24*1024*1024, MAX_CONTENT=10*1024*1024;
 /* 账本备份是唯一的整库备份通道：它由服务端自行序列化 disk.ledger，比客户端拼的内容更紧凑。
    账本本身能存进来（PUT 上限 MAX_BODY），就必须能备份出去 —— 否则大账本无法迁移/回滚。 */
@@ -262,11 +262,11 @@ export async function createLedgerApp({
   const sessions=new Map(),attempts=new Map();
   /* 未提交盘点草稿：只在内存里按用户暂存，不落盘、不进 ledger.json。
      锁定态一律不下发（见下方 isLocked 检查），解锁后才能取回。 */
-  const drafts=new Map();          // key=uid|'local' -> {payload,savedAt}
+  const drafts=new Map();          // key=sid（优先）-> {payload,savedAt}；每浏览器会话独立，飞牛同 uid 多设备也不串
   const DRAFT_TTL=24*3600*1000;    // 超过 24 小时自动丢弃，避免内存堆积
-  function draftKey(s){ return (s&&s.uid)||'local'; }
+  function draftKey(s){ return (s&&s.sid)||(s&&s.uid)||'local'; }
   /* 草稿字段级校验：只接受 {step:1|2, date:YYYY-MM-DD, jumpsOk:bool, values:{账户id:非负有限数}}。
-     任何一项不合格就整份拒绝，不猜、不修——避免脏数据在解锁后被恢复进盘点页。 */
+     step/date 结构非法整份拒绝；values 里单项非法则跳过该项，避免一个空字段拖垮整份草稿。 */
   function sanitizeDraft(d){
     if(!d||typeof d!=='object'||Array.isArray(d))return null;
     const step=Number(d.step);
@@ -281,9 +281,9 @@ export async function createLedgerApp({
     if(keys.length>500)return null;
     const values=Object.create(null);
     for(const k of keys){
-      if(typeof k!=='string'||k.length<1||k.length>64)return null;
+      if(typeof k!=='string'||k.length<1||k.length>64)continue; /* 跳过脏键，不整份拒收 */
       const v=raw[k];
-      if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>1e15)return null;
+      if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>1e15)continue; /* 非法金额（含 null）丢弃该项 */
       values[k]=v;
     }
     return {step,date:d.date,jumpsOk:d.jumpsOk===true,values};
@@ -340,7 +340,7 @@ export async function createLedgerApp({
   function setSession(extra={}){
     for(const [key,s] of sessions)if(s.until<now())sessions.delete(key);
     if(sessions.size>=1000)sessions.delete(sessions.keys().next().value);
-    const value=token(),s={csrf:token(),until:now()+12*3600*1000,unlocked:false,lastActive:now(),...extra};sessions.set(value,s);
+    const value=token(),s={sid:token(),csrf:token(),until:now()+12*3600*1000,unlocked:false,lastActive:now(),...extra};sessions.set(value,s);
     return {
       session:s,
       headers:{'Set-Cookie':`jiadi_session=${value}; HttpOnly; SameSite=Strict; Path=${cookiePath}; Max-Age=43200${secureCookie?'; Secure':''}`}
@@ -446,7 +446,7 @@ export async function createLedgerApp({
         }
         await transact(async()=>{
           if(disk.vault)throw fail(409,'密码已经设置，请登录');
-          if(typeof input.password!=='string'||!pinRule.test(input.password))throw fail(400,'密码需 4–8 位，包含字母和数字');
+          if(typeof input.password!=='string'||!pinRule.test(input.password))throw fail(400,'密码需至少 6 位，且同时包含字母和数字');
           await persist({...disk,vault:await makeVault(input.password)});
         });
         if(gwSession){gwSession.unlocked=true;gwSession.lastActive=now();}
@@ -481,13 +481,8 @@ export async function createLedgerApp({
         reply(res,200,{ok:true},authHeaders);return;
       }
       if(route==='/api/draft'){
-        /* 草稿同样属于财务数据：锁定态一律不给 */
-        if(isLocked(s))throw fail(423,'账本已锁定，请输入密码解锁');
-        if(req.method==='GET'){
-          const row=drafts.get(draftKey(s));
-          const fresh=row&&now()-row.savedAt<=DRAFT_TTL;
-          reply(res,200,{draft:fresh?row.payload:null,savedAt:fresh?row.savedAt:null},authHeaders);return;
-        }
+        /* PUT 在锁定态也放行：空闲锁触发时 lockNow 仍须能把草稿写入，否则输入静默丢失。
+           GET 仍要求解锁（草稿含财务数字）。DELETE 锁定态也放行，便于提交后清理。 */
         if(req.method==='PUT'){
           const input=await body(req);
           if(!input.draft||typeof input.draft!=='object'||Array.isArray(input.draft))throw fail(400,'草稿格式无效');
@@ -498,6 +493,12 @@ export async function createLedgerApp({
         if(req.method==='DELETE'){
           drafts.delete(draftKey(s));
           reply(res,200,{ok:true},authHeaders);return;
+        }
+        if(isLocked(s))throw fail(423,'账本已锁定，请输入密码解锁');
+        if(req.method==='GET'){
+          const row=drafts.get(draftKey(s));
+          const fresh=row&&now()-row.savedAt<=DRAFT_TTL;
+          reply(res,200,{draft:fresh?row.payload:null,savedAt:fresh?row.savedAt:null},authHeaders);return;
         }
         throw fail(405,'不支持的方法');
       }
@@ -523,7 +524,7 @@ export async function createLedgerApp({
         await transact(async()=>{
           if(disk.vault)await passwordOK(req,input.oldPassword);
           else if(!identity)throw fail(401,'请先设置账本密码');
-          if(typeof input.password!=='string'||!pinRule.test(input.password))throw fail(400,'密码需 4–8 位，包含字母和数字');
+          if(typeof input.password!=='string'||!pinRule.test(input.password))throw fail(400,'密码需至少 6 位，且同时包含字母和数字');
           await persist({...disk,vault:await makeVault(input.password)});
           for(const [key,value] of sessions)if(value!==s)sessions.delete(key);
         });reply(res,200,{ok:true},authHeaders);return;

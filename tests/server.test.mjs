@@ -23,7 +23,7 @@ async function fixture(t,config={}){
     let data;try{data=JSON.parse(content);}catch{data=content;}
     return {status,headers,data};
   }
-  async function login(password='abc1',setup=false){
+  async function login(password='abc123',setup=false){
     const response=await request('POST',setup?'/api/setup':'/api/login',{password});assert.equal(response.status,200,JSON.stringify(response.data));
     const client={cookie:response.headers['Set-Cookie'].split(';')[0]};
     client.csrf=(await request('GET','/api/session',undefined,client)).data.csrf;return client;
@@ -39,7 +39,7 @@ test('fresh service requires setup/login and never exposes unauthenticated asset
   assert.equal(fresh.data.authMode,null);
   assert.equal((await f.request('GET','/api/ledger')).status,401);
   assert.equal((await f.request('POST','/api/setup',{password:'1234'})).status,400);
-  const client=await f.login('abc1',true);
+  const client=await f.login('abc123',true);
   assert.equal((await f.request('POST','/api/setup',{password:'def2'})).status,409);
   const state=await f.request('GET','/api/ledger',undefined,client);
   assert.equal(state.data.revision,0);assert.deepEqual(state.data.ledger.accounts,[]);assert.equal(state.data.vault,undefined);
@@ -62,17 +62,17 @@ test('gateway prefix without trailing slash redirects instead of serving a page 
 });
 test('reinstall that keeps the data adopts the password typed in the install wizard and retires the old one',async t=>{
   const f=await fixture(t);
-  const first=await f.login('abc1',true);
+  const first=await f.login('abc123',true);
   // 先制造一点真实账本内容，验证换密码不会碰数据
   const saved=await f.request('PUT','/api/ledger',{revision:0,ledger:ledger(1234)},first);
   assert.equal(saved.status,200,JSON.stringify(saved.data));
   const before=(await f.request('GET','/api/ledger',undefined,first)).data;
   // 重装：安装向导把新密码写进 data/.pwseed
-  await writeFile(join(f.dataDir,'.pwseed'),'xyz9');
+  await writeFile(join(f.dataDir,'.pwseed'),'xyz987');
   await f.restart();
-  const oldPassword=await f.request('POST','/api/login',{password:'abc1'});
+  const oldPassword=await f.request('POST','/api/login',{password:'abc123'});
   assert.notEqual(oldPassword.status,200,'重装后旧密码必须失效，否则用户会以为自己设了新密码');
-  const login=await f.request('POST','/api/login',{password:'xyz9'});
+  const login=await f.request('POST','/api/login',{password:'xyz987'});
   assert.equal(login.status,200,'安装向导里新设的密码必须有效');
   const client={cookie:login.headers['Set-Cookie'].split(';')[0]};
   client.csrf=(await f.request('GET','/api/session',undefined,client)).data.csrf;
@@ -91,16 +91,16 @@ test('gateway trust uses X-Trim identity without a ledger login password',async 
   assert.equal(session.data.user.username,'Lando');
   const client={cookie:session.headers['Set-Cookie'].split(';')[0],csrf:session.data.csrf};
   assert.equal((await f.request('GET','/app/jiadi/api/ledger',undefined,client,trim)).status,200);
-  assert.equal((await f.request('POST','/api/login',{password:'abc1'},{},trim)).status,400);
+  assert.equal((await f.request('POST','/api/login',{password:'abc123'},{},trim)).status,400);
   // Gateway rewrites Host; browser Origin stays on the NAS URL — must not be treated as CSRF.
   const mismatched={...trim,origin:'http://nas.example:9527',host:'localhost','sec-fetch-site':'same-origin'};
-  const setup=await f.request('POST','/app/jiadi/api/setup',{password:'abc1'},client,mismatched);
+  const setup=await f.request('POST','/app/jiadi/api/setup',{password:'abc123'},client,mismatched);
   assert.equal(setup.status,200,JSON.stringify(setup.data));
   assert.equal((await f.request('GET','/app/jiadi/api/session',undefined,client,trim)).data.initialized,true);
   assert.equal((await f.request('PUT','/app/jiadi/api/ledger',{revision:0,ledger:ledger(88)},client,mismatched)).status,200);
 });
 test('two clients read one ledger; stale and concurrent writers cannot overwrite the latest revision',async t=>{
-  const f=await fixture(t),one=await f.login('abc1',true),two=await f.login();
+  const f=await fixture(t),one=await f.login('abc123',true),two=await f.login();
   const writes=await Promise.all([f.request('PUT','/api/ledger',{revision:0,ledger:ledger(10)},one),f.request('PUT','/api/ledger',{revision:0,ledger:ledger(20)},two)]);
   assert.deepEqual(writes.map(r=>r.status).sort(),[200,409]);
   const a=(await f.request('GET','/api/ledger',undefined,one)).data,b=(await f.request('GET','/api/ledger',undefined,two)).data;
@@ -109,24 +109,24 @@ test('two clients read one ledger; stale and concurrent writers cannot overwrite
   assert.equal(JSON.parse(await readFile(join(f.dataDir,'ledger.json'),'utf8')).ledger.accounts[0].amount,30);
 });
 test('data and shared password persist after restart, previous sessions do not',async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true);
+  const f=await fixture(t),client=await f.login('abc123',true);
   await f.request('PUT','/api/ledger',{revision:0,ledger:ledger(1234.56)},client);
   await f.restart();assert.equal((await f.request('GET','/api/ledger',undefined,client)).status,401);
   const again=await f.login();assert.equal((await f.request('GET','/api/ledger',undefined,again)).data.ledger.accounts[0].amount,1234.56);
-  assert.equal((await readFile(join(f.dataDir,'ledger.json'),'utf8')).includes('abc1'),false);
+  assert.equal((await readFile(join(f.dataDir,'ledger.json'),'utf8')).includes('abc123'),false);
 });
 test('cross-origin mutations and missing CSRF are refused even with a session cookie',async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true);
+  const f=await fixture(t),client=await f.login('abc123',true);
   for(const headers of [{origin:'http://evil.test'},{origin:'null'},{'x-jiadi-csrf':''},{'sec-fetch-site':'cross-site'}])assert.equal((await f.request('PUT','/api/ledger',{revision:0,ledger:ledger()},client,headers)).status,403);
   assert.equal((await f.request('GET','/api/ledger',undefined,client)).data.revision,0);
 });
 test('invalid data is rejected atomically by the authoritative server',async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true),bad=ledger();bad.accounts[0].amount=-1;
+  const f=await fixture(t),client=await f.login('abc123',true),bad=ledger();bad.accounts[0].amount=-1;
   assert.equal((await f.request('PUT','/api/ledger',{revision:0,ledger:bad},client)).status,400);
   assert.equal((await f.request('GET','/api/ledger',undefined,client)).data.revision,0);
 });
 test('a disk write failure does not change the in-memory revision or report success',async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true),file=join(f.dataDir,'ledger.json');
+  const f=await fixture(t),client=await f.login('abc123',true),file=join(f.dataDir,'ledger.json');
   await rename(file,file+'.original');await mkdir(file);
   try{
     assert.equal((await f.request('PUT','/api/ledger',{revision:0,ledger:ledger()},client)).status,500);
@@ -134,38 +134,38 @@ test('a disk write failure does not change the in-memory revision or report succ
   }finally{await rm(file,{recursive:true});await rename(file+'.original',file);}
 });
 test('export always rechecks the same password and returns authenticated encrypted content',async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true),content=JSON.stringify(ledger(9876.54));
+  const f=await fixture(t),client=await f.login('abc123',true),content=JSON.stringify(ledger(9876.54));
   assert.equal((await f.request('POST','/api/export',{password:'wrong',content,name:'backup.json',revision:0},client)).status,401);
-  const response=await f.request('POST','/api/export',{password:'abc1',content,name:'backup.json',revision:0},client);assert.equal(response.status,200);
+  const response=await f.request('POST','/api/export',{password:'abc123',content,name:'backup.json',revision:0},client);assert.equal(response.status,200);
   assert.equal(JSON.stringify(response.data).includes('9876.54'),false);
-  const decrypted=await f.request('POST','/api/decrypt',{password:'abc1',backup:response.data},client);assert.equal(decrypted.data.content,content);
+  const decrypted=await f.request('POST','/api/decrypt',{password:'abc123',backup:response.data},client);assert.equal(decrypted.data.content,content);
   assert.equal((await f.request('POST','/api/decrypt',{password:'wrong',backup:response.data},client)).status,400);
 });
 test('encrypted CSV is reversible; random nonces and authentication reject tampering',async()=>{
-  const a=await encryptBackup('名称,余额\n现金,12.34','abc1','accounts.csv'),b=await encryptBackup('名称,余额\n现金,12.34','abc1','accounts.csv');
-  assert.notEqual(a.data,b.data);assert.equal((await decryptBackup(a,'abc1')).name,'accounts.csv');
-  const tampered={...a,tag:Buffer.alloc(16).toString('base64')};await assert.rejects(decryptBackup(tampered,'abc1'),/密码不正确|损坏/);
-  await assert.rejects(decryptBackup({...a,kdf:'scrypt-billion'},'abc1'),/格式/);
+  const a=await encryptBackup('名称,余额\n现金,12.34','abc123','accounts.csv'),b=await encryptBackup('名称,余额\n现金,12.34','abc123','accounts.csv');
+  assert.notEqual(a.data,b.data);assert.equal((await decryptBackup(a,'abc123')).name,'accounts.csv');
+  const tampered={...a,tag:Buffer.alloc(16).toString('base64')};await assert.rejects(decryptBackup(tampered,'abc123'),/密码不正确|损坏/);
+  await assert.rejects(decryptBackup({...a,kdf:'scrypt-billion'},'abc123'),/格式/);
 });
 test('old backup passwords still decrypt after password rotation; other sessions are revoked',async t=>{
-  const f=await fixture(t),one=await f.login('abc1',true),two=await f.login();
-  const backup=(await f.request('POST','/api/export',{password:'abc1',content:JSON.stringify(ledger()),name:'backup.json',revision:0},one)).data;
-  assert.equal((await f.request('POST','/api/password',{oldPassword:'wrong',password:'new2'},one)).status,401);
-  assert.equal((await f.request('POST','/api/password',{oldPassword:'abc1',password:'new2'},one)).status,200);
+  const f=await fixture(t),one=await f.login('abc123',true),two=await f.login();
+  const backup=(await f.request('POST','/api/export',{password:'abc123',content:JSON.stringify(ledger()),name:'backup.json',revision:0},one)).data;
+  assert.equal((await f.request('POST','/api/password',{oldPassword:'wrong',password:'new234'},one)).status,401);
+  assert.equal((await f.request('POST','/api/password',{oldPassword:'abc123',password:'new234'},one)).status,200);
   assert.equal((await f.request('GET','/api/ledger',undefined,two)).status,401);
-  assert.equal((await f.request('POST','/api/verify',{password:'new2'},one)).status,200);
-  assert.equal((await f.request('POST','/api/export',{password:'abc1',content:'{}',name:'x.json'},one)).status,401);
-  assert.equal((await f.request('POST','/api/decrypt',{password:'abc1',backup},one)).status,200);
+  assert.equal((await f.request('POST','/api/verify',{password:'new234'},one)).status,200);
+  assert.equal((await f.request('POST','/api/export',{password:'abc123',content:'{}',name:'x.json'},one)).status,401);
+  assert.equal((await f.request('POST','/api/decrypt',{password:'abc123',backup},one)).status,200);
 });
 test('ledger backups always use current server data; stale CSV exports cannot succeed',async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true);
+  const f=await fixture(t),client=await f.login('abc123',true);
   await f.request('PUT','/api/ledger',{revision:0,ledger:ledger(99)},client);
-  const exported=await f.request('POST','/api/export',{password:'abc1',name:'backup.json',content:JSON.stringify(ledger(1)),ledgerBackup:true,revision:0},client);
-  assert.equal(exported.status,200);assert.equal(JSON.parse((await decryptBackup(exported.data,'abc1')).content).accounts[0].amount,99);
-  const csv=await f.request('POST','/api/export',{password:'abc1',name:'accounts.csv',content:'余额,1',revision:0},client);assert.equal(csv.status,409);
+  const exported=await f.request('POST','/api/export',{password:'abc123',name:'backup.json',content:JSON.stringify(ledger(1)),ledgerBackup:true,revision:0},client);
+  assert.equal(exported.status,200);assert.equal(JSON.parse((await decryptBackup(exported.data,'abc123')).content).accounts[0].amount,99);
+  const csv=await f.request('POST','/api/export',{password:'abc123',name:'accounts.csv',content:'余额,1',revision:0},client);assert.equal(csv.status,409);
 });
 test('legacy file migration encryption interoperates with WebCrypto PBKDF2 / AES-GCM',async()=>{
-  const salt=webcrypto.getRandomValues(new Uint8Array(16)),iv=webcrypto.getRandomValues(new Uint8Array(12)),password='abc1';
+  const salt=webcrypto.getRandomValues(new Uint8Array(16)),iv=webcrypto.getRandomValues(new Uint8Array(12)),password='abc123';
   const material=await webcrypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
   const key=await webcrypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt']);
   const bytes=new Uint8Array(await webcrypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('jiadi.encrypted.v1')},key,new TextEncoder().encode(JSON.stringify({content:JSON.stringify(ledger()),name:'old.json'}))));
@@ -174,33 +174,33 @@ test('legacy file migration encryption interoperates with WebCrypto PBKDF2 / AES
   assert.equal(JSON.parse((await decryptBackup(backup,password)).content).accounts[0].amount,10);
 });
 test('logs are shared and wipe clears them with the ledger in one transaction',async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true);
+  const f=await fixture(t),client=await f.login('abc123',true);
   await f.request('POST','/api/log',{act:'盘点',obj:'测试'},client);
   assert.equal((await f.request('GET','/api/ledger',undefined,client)).data.logs.length,1);
   assert.equal((await f.request('PUT','/api/ledger',{revision:0,ledger:{accounts:[],members:[],snapshots:[]},clearLogs:true},client)).status,200);
   assert.deepEqual((await f.request('GET','/api/ledger',undefined,client)).data.logs,[]);
 });
 test('password verification has a bounded attempt budget',async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true);
+  const f=await fixture(t),client=await f.login('abc123',true);
   for(let i=0;i<8;i++)assert.equal((await f.request('POST','/api/verify',{password:'bad'},client)).status,401);
-  assert.equal((await f.request('POST','/api/verify',{password:'abc1'},client)).status,429);
+  assert.equal((await f.request('POST','/api/verify',{password:'abc123'},client)).status,429);
 });
 test('repeated correct password checks do not consume the failure budget',async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true);
-  for(let i=0;i<10;i++)assert.equal((await f.request('POST','/api/verify',{password:'abc1'},client)).status,200,'correct password check #'+(i+1)+' must succeed');
+  const f=await fixture(t),client=await f.login('abc123',true);
+  for(let i=0;i<10;i++)assert.equal((await f.request('POST','/api/verify',{password:'abc123'},client)).status,200,'correct password check #'+(i+1)+' must succeed');
   assert.equal((await f.request('POST','/api/verify',{password:'bad'},client)).status,401);
-  assert.equal((await f.request('POST','/api/verify',{password:'abc1'},client)).status,200);
+  assert.equal((await f.request('POST','/api/verify',{password:'abc123'},client)).status,200);
 });
 test('logout revokes the current cookie and clears it without affecting another device',async t=>{
-  const f=await fixture(t),one=await f.login('abc1',true),two=await f.login();
+  const f=await fixture(t),one=await f.login('abc123',true),two=await f.login();
   const result=await f.request('POST','/api/logout',{},one);assert.equal(result.status,200);assert.match(result.headers['Set-Cookie'],/Max-Age=0/);
   assert.equal((await f.request('GET','/api/ledger',undefined,one)).status,401);
   assert.equal((await f.request('GET','/api/ledger',undefined,two)).status,200);
 });
 test('expired sessions cannot read or export the ledger',async t=>{
-  let clock=Date.now();const f=await fixture(t,{now:()=>clock}),client=await f.login('abc1',true);clock+=13*3600*1000;
+  let clock=Date.now();const f=await fixture(t,{now:()=>clock}),client=await f.login('abc123',true);clock+=13*3600*1000;
   assert.equal((await f.request('GET','/api/ledger',undefined,client)).status,401);
-  assert.equal((await f.request('POST','/api/export',{password:'abc1',name:'x.json',content:'{}'},client)).status,401);
+  assert.equal((await f.request('POST','/api/export',{password:'abc123',name:'x.json',content:'{}'},client)).status,401);
 });
 test('private files are never served and the app is framed only by itself',async t=>{
   const f=await fixture(t);
@@ -243,8 +243,8 @@ test('early rejections drain the request body so large uploads get the real erro
   };
   const session=await send('GET','/api/session');
   const client={cookie:session.headers['Set-Cookie'].split(';')[0],csrf:session.data.csrf};
-  assert.equal((await send('POST','/api/setup',{password:'abc1'},client)).status,200);
-  assert.equal((await send('POST','/api/unlock',{password:'abc1'},client)).status,200);
+  assert.equal((await send('POST','/api/setup',{password:'abc123'},client)).status,200);
+  assert.equal((await send('POST','/api/unlock',{password:'abc123'},client)).status,200);
   assert.equal((await send('POST','/api/lock',{},client)).status,200);
   // 4 MB ×2 = 8 MB 上传，锁定态应当在读 body 之前就拒绝
   const chunk=Buffer.from(JSON.stringify({revision:0,ledger:ledger(1),pad:'x'.repeat(2*1024*1024)}));
@@ -258,7 +258,7 @@ test('early rejections drain the request body so large uploads get the real erro
   await new Promise(r=>setTimeout(r,120));
   assert.equal(req.readableEnded,true,'拒绝后必须排空请求体，否则客户端看到的是连接重置而不是这条错误');
   // 排空不影响后续请求：解锁后同一客户端仍能正常保存
-  assert.equal((await send('POST','/api/unlock',{password:'abc1'},client)).status,200);
+  assert.equal((await send('POST','/api/unlock',{password:'abc123'},client)).status,200);
   assert.equal((await send('PUT','/api/ledger',{revision:0,ledger:ledger(5)},client)).status,200);
 });
 
@@ -268,21 +268,21 @@ test('an app password collected by the install wizard is turned into a vault onc
   const dataDir=await mkdtemp(join(tmpdir(),'jiadi-seed-'));
   let app=null;
   t.after(async()=>{if(app)await app.close();await rm(dataDir,{recursive:true,force:true});});
-  await writeFile(join(dataDir,'.pwseed'),'abc1',{mode:0o600});
+  await writeFile(join(dataDir,'.pwseed'),'abc123',{mode:0o600});
   app=await createLedgerApp({dataDir,trustGateway:true});
   const disk=JSON.parse(await readFile(join(dataDir,'ledger.json'),'utf8'));
   assert.ok(disk.vault&&/^[a-f0-9]{32}$/.test(disk.vault.salt)&&/^[a-f0-9]{64}$/.test(disk.vault.hash),'应生成合法 vault');
-  assert.equal(JSON.stringify(disk).includes('abc1'),false,'明文密码不能落到 ledger.json');
+  assert.equal(JSON.stringify(disk).includes('abc123'),false,'明文密码不能落到 ledger.json');
   await assert.rejects(readFile(join(dataDir,'.pwseed'),'utf8'),/ENOENT/,'seed 用完必须删除');
   // 再放一个「相同密码」的 seed：不该产生任何改动，seed 也要清掉
-  await writeFile(join(dataDir,'.pwseed'),'abc1',{mode:0o600});
+  await writeFile(join(dataDir,'.pwseed'),'abc123',{mode:0o600});
   await app.close(); app=null;
   app=await createLedgerApp({dataDir,trustGateway:true});
   const diskSame=JSON.parse(await readFile(join(dataDir,'ledger.json'),'utf8'));
   assert.equal(diskSame.vault.hash,disk.vault.hash,'密码没变时不该重写 vault');
   await assert.rejects(readFile(join(dataDir,'.pwseed'),'utf8'),/ENOENT/,'残留 seed 必须清掉');
   // 重装时安装向导新设的密码必须生效（旧密码作废）：见「reinstall that keeps the data…」用例
-  await writeFile(join(dataDir,'.pwseed'),'zz99',{mode:0o600});
+  await writeFile(join(dataDir,'.pwseed'),'zz9988',{mode:0o600});
   await app.close(); app=null;
   app=await createLedgerApp({dataDir,trustGateway:true});
   const disk2=JSON.parse(await readFile(join(dataDir,'ledger.json'),'utf8'));
@@ -336,7 +336,7 @@ test('import-style replace snapshots the previous ledger before overwriting',asy
     let data;try{data=JSON.parse(content);}catch{data=content;}
     return {status,headers,data};
   }
-  const setup=await request('POST','/api/setup',{password:'abc1'});
+  const setup=await request('POST','/api/setup',{password:'abc123'});
   assert.equal(setup.status,200,JSON.stringify(setup.data));
   const client={cookie:setup.headers['Set-Cookie'].split(';')[0]};
   client.csrf=(await request('GET','/api/session',undefined,client)).data.csrf;
@@ -360,7 +360,7 @@ test('import-style replace snapshots the previous ledger before overwriting',asy
 
 test('净值目标存进账本并跨设备一致，非法目标被拒绝',async t=>{
   const {request,login}=await fixture(t);
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   const base={v:1,accounts:[{id:'a1',name:'现金',cat:'现金',member:'我',amount:100,prev:100,date:'2026-11-06'}],members:[{name:'我'}],archived:[],snapshots:[]};
   const withGoal={...base,goal:{year:2026,amount:2000}};
   const saved=await request('PUT','/api/ledger',{revision:0,ledger:withGoal},client);
@@ -447,7 +447,7 @@ test('推送内容只讲条数与差额，不带具体金额', async()=>{
   assert.equal(digest.nothingToDo,false);
   assert.deepEqual(digest.facts,{checkinMissing:true,stale:1,dueSoon:1});
   assert.match(digest.content,/2026-11 盘点：还没盘/);
-  assert.match(digest.content,/超过 45 天没更新的账户：1 个/);
+  assert.match(digest.content,/超过 2 个月没更新的账户：1 个/);
   assert.match(digest.content,/未来 30 天内到期：1 个/);
   assert.match(digest.content,/净值较上期：/);
   assert.equal(/¥/.test(digest.content),false,'推送正文不许带金额符号');
@@ -465,7 +465,7 @@ test('缺月快照时推送写明对比月份，不用含糊的「上期」', ()
 
 test('推送配置存在服务端 notify.json（0600），密钥不回前端，锁定态不可读', async t=>{
   const {dataDir,request,login}=await fixture(t);
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   assert.equal((await request('PUT','/api/notify',{enabled:true,cron:'0 9 * *',channels:{}},client)).status,400,'cron 少一段要拒');
   assert.equal((await request('PUT','/api/notify',{enabled:true,cron:'0 9 * * *',channels:{}},client)).status,400,'启用却没渠道要拒');
   const secret='https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=abcdef1234567890';
@@ -489,7 +489,7 @@ test('推送配置存在服务端 notify.json（0600），密钥不回前端，�
 
 test('试发把纯文本发到已配置渠道', async t=>{
   const {request,login}=await fixture(t);
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   await request('PUT','/api/notify',{enabled:false,cron:'0 9 * * *',channels:{wechat:'https://example.com/hook'}},client);
   const calls=[];
   const original=globalThis.fetch;
@@ -508,7 +508,7 @@ test('试发把纯文本发到已配置渠道', async t=>{
 
 test('行式渠道可关开关仍保留，定时只发启用的', async t=>{
   const {dataDir,request,login}=await fixture(t);
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   const saved=await request('PUT','/api/notify',{
     enabled:true,cron:'0 9 * * *',
     items:[
@@ -530,7 +530,7 @@ test('行式渠道可关开关仍保留，定时只发启用的', async t=>{
 
 test('试发可用抽屉未保存渠道，不覆盖 notify.json', async t=>{
   const {dataDir,request,login}=await fixture(t);
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   await request('PUT','/api/notify',{enabled:false,cron:'0 9 * * *',channels:{wechat:'https://example.com/saved'}},client);
   const calls=[];
   const original=globalThis.fetch;
@@ -546,12 +546,12 @@ test('试发可用抽屉未保存渠道，不覆盖 notify.json', async t=>{
 });
 
 test('解密成功不重置登录失败预算', async t=>{
-  const f=await fixture(t),client=await f.login('abc1',true);
-  const backup=(await f.request('POST','/api/export',{password:'abc1',content:'{}',name:'b.json',revision:0},client)).data;
+  const f=await fixture(t),client=await f.login('abc123',true);
+  const backup=(await f.request('POST','/api/export',{password:'abc123',content:'{}',name:'b.json',revision:0},client)).data;
   for(let i=0;i<7;i++)assert.equal((await f.request('POST','/api/verify',{password:'bad'},client)).status,401);
-  assert.equal((await f.request('POST','/api/decrypt',{password:'abc1',backup},client)).status,200);
+  assert.equal((await f.request('POST','/api/decrypt',{password:'abc123',backup},client)).status,200);
   assert.equal((await f.request('POST','/api/verify',{password:'bad'},client)).status,401);
-  assert.equal((await f.request('POST','/api/verify',{password:'abc1'},client)).status,429,'解密成功不得清掉登录失败计数');
+  assert.equal((await f.request('POST','/api/verify',{password:'abc123'},client)).status,429,'解密成功不得清掉登录失败计数');
 });
 
 test('定时器到点发一次，同一分钟不重复发', async t=>{
@@ -559,7 +559,7 @@ test('定时器到点发一次，同一分钟不重复发', async t=>{
   process.env.JIADI_NOTIFY_TICK_MS='40';
   t.after(()=>{delete process.env.JIADI_NOTIFY_TICK_MS;});
   const {dataDir,request,login}=await fixture(t,{now:()=>fixed.getTime()});
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   const calls=[];
   const original=globalThis.fetch;
   globalThis.fetch=async()=>{calls.push(Date.now());return {status:200,async json(){return {errcode:0};}};};
@@ -579,7 +579,7 @@ test('定时推送失败后同一分钟会限量重试，成功后不再发', as
   process.env.JIADI_NOTIFY_TICK_MS='40';
   t.after(()=>{delete process.env.JIADI_NOTIFY_TICK_MS;});
   const {dataDir,request,login}=await fixture(t,{now:()=>fixed.getTime()});
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   let n=0;
   const original=globalThis.fetch;
   globalThis.fetch=async()=>{
@@ -616,7 +616,7 @@ test('错过整点后补发一次，且同一计划时刻不会重复发', async
   process.env.JIADI_NOTIFY_TICK_MS='40';
   t.after(()=>{delete process.env.JIADI_NOTIFY_TICK_MS;});
   const {dataDir,request,login}=await fixture(t,{now:()=>fixed.getTime()});
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   const calls=[];
   const original=globalThis.fetch;
   globalThis.fetch=async()=>{calls.push(Date.now());return {status:200,async json(){return {errcode:0};}};};
@@ -635,7 +635,7 @@ test('发送失败只重试失败渠道，成功的渠道不重复发', async t=
   process.env.JIADI_NOTIFY_TICK_MS='40';
   t.after(()=>{delete process.env.JIADI_NOTIFY_TICK_MS;});
   const {dataDir,request,login}=await fixture(t,{now:()=>fixed.getTime()});
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   const hits=[];
   const original=globalThis.fetch;
   globalThis.fetch=async(url)=>{hits.push(String(url));return String(url).includes('/bad')
@@ -659,7 +659,7 @@ test('同一渠道多地址时只重试失败的那一行', async t=>{
   process.env.JIADI_NOTIFY_TICK_MS='40';
   t.after(()=>{delete process.env.JIADI_NOTIFY_TICK_MS;});
   const {dataDir,request,login}=await fixture(t,{now:()=>fixed.getTime()});
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   const hits=[];
   const original=globalThis.fetch;
   globalThis.fetch=async(url)=>{hits.push(String(url));return String(url).includes('/bad')
@@ -684,7 +684,7 @@ test('进程已运行超过补发窗口时，中途启用不会立刻补发', as
   process.env.JIADI_NOTIFY_BOOT_AGO_MS=String(2*60*60*1000);   // 假装已跑 2 小时
   t.after(()=>{delete process.env.JIADI_NOTIFY_TICK_MS;delete process.env.JIADI_NOTIFY_BOOT_AGO_MS;});
   const {request,login}=await fixture(t,{now:()=>fixed.getTime()});
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   const calls=[];
   const original=globalThis.fetch;
   globalThis.fetch=async()=>{calls.push(1);return {status:200,async json(){return {errcode:0};}};};
@@ -700,7 +700,7 @@ test('失败条目被删光后不会退化成全部重发', async t=>{
   process.env.JIADI_NOTIFY_TICK_MS='40';
   t.after(()=>{delete process.env.JIADI_NOTIFY_TICK_MS;});
   const {dataDir,request,login}=await fixture(t,{now:()=>fixed.getTime()});
-  const client=await login('abc1',true);
+  const client=await login('abc123',true);
   const hits=[];
   const original=globalThis.fetch;
   globalThis.fetch=async(url)=>{hits.push(String(url));return String(url).includes('/bad')
@@ -745,6 +745,69 @@ test('推送目标不许打向链路本地与云元数据地址', async()=>{
   );
   assert.equal(sneak.ok,false);
   assert.match(sneak.results[0].detail,/链路本地/);
+});
+
+test('盘点草稿：非法单项跳过不整份拒收，GET 可取回', async t=>{
+  const {request,login}=await fixture(t);
+  const client=await login('abc123',true);
+  const put=await request('PUT','/api/draft',{draft:{
+    step:1,date:'2026-11-24',jumpsOk:false,
+    values:{cash:100,bad:null,neg:-1,ok:200}
+  }},client);
+  assert.equal(put.status,200,JSON.stringify(put.data));
+  const got=await request('GET','/api/draft',undefined,client);
+  assert.equal(got.status,200);
+  assert.deepEqual(got.data.draft.values,{cash:100,ok:200});
+  assert.equal(got.data.draft.date,'2026-11-24');
+  const del=await request('DELETE','/api/draft',{},client);
+  assert.equal(del.status,200);
+  assert.equal((await request('GET','/api/draft',undefined,client)).data.draft,null);
+});
+
+test('盘点草稿：锁定态仍可 PUT；不同会话（含同密码）互不串', async t=>{
+  const {request,login}=await fixture(t);
+  const a=await login('abc123',true);
+  const bLogin=await request('POST','/api/login',{password:'abc123'});
+  assert.equal(bLogin.status,200);
+  const b={cookie:bLogin.headers['Set-Cookie'].split(';')[0]};
+  b.csrf=(await request('GET','/api/session',undefined,b)).data.csrf;
+  await request('PUT','/api/draft',{draft:{step:1,date:'2026-10-01',jumpsOk:false,values:{a:1}}},a);
+  await request('PUT','/api/draft',{draft:{step:2,date:'2026-09-01',jumpsOk:true,values:{b:2}}},b);
+  assert.equal((await request('GET','/api/draft',undefined,a)).data.draft.values.a,1);
+  assert.equal((await request('GET','/api/draft',undefined,b)).data.draft.values.b,2);
+  assert.notEqual(
+    (await request('GET','/api/draft',undefined,a)).data.draft.date,
+    (await request('GET','/api/draft',undefined,b)).data.draft.date
+  );
+  assert.equal((await request('POST','/api/lock',{},a)).status,200);
+  assert.equal((await request('GET','/api/draft',undefined,a)).status,423,'锁定后不能读草稿');
+  const putLocked=await request('PUT','/api/draft',{draft:{step:1,date:'2026-08-01',jumpsOk:false,values:{a:9}}},a);
+  assert.equal(putLocked.status,200,'锁定态仍须能写入草稿，否则空闲锁会丢输入');
+  const delLocked=await request('DELETE','/api/draft',{},a);
+  assert.equal(delLocked.status,200);
+  /* B 的草稿不受 A 删除影响 */
+  assert.equal((await request('GET','/api/draft',undefined,b)).data.draft.values.b,2);
+});
+
+test('网关同 uid 不同会话草稿也不串', async t=>{
+  const {request}=await fixture(t,{trustGateway:true});
+  const h1={'x-trim-userid':'7','x-trim-username':'u'};
+  const h2={'x-trim-userid':'7','x-trim-username':'u'};
+  const s1=await request('GET','/api/session',undefined,{},h1);
+  const s2=await request('GET','/api/session',undefined,{},h2);
+  const a={cookie:s1.headers['Set-Cookie'].split(';')[0], csrf:s1.data.csrf};
+  const b={cookie:s2.headers['Set-Cookie'].split(';')[0], csrf:s2.data.csrf};
+  /* 网关首次需 setup；setup 只解锁当前会话，另一会话要再 unlock */
+  const setup=await request('POST','/api/setup',{password:'abc123'},a,h1);
+  assert.equal(setup.status,200,JSON.stringify(setup.data));
+  a.csrf=(await request('GET','/api/session',undefined,a,h1)).data.csrf;
+  b.csrf=(await request('GET','/api/session',undefined,b,h2)).data.csrf;
+  assert.equal((await request('POST','/api/unlock',{password:'abc123'},b,h2)).status,200);
+  b.csrf=(await request('GET','/api/session',undefined,b,h2)).data.csrf;
+  await request('PUT','/api/draft',{draft:{step:1,date:'2026-10-01',jumpsOk:false,values:{x:1}}},a,h1);
+  await request('PUT','/api/draft',{draft:{step:1,date:'2026-09-01',jumpsOk:false,values:{y:2}}},b,h2);
+  assert.equal((await request('GET','/api/draft',undefined,a,h1)).data.draft.values.x,1);
+  assert.equal((await request('GET','/api/draft',undefined,b,h2)).data.draft.values.y,2);
 });
 
 test('摘要口径与首页提醒一致：关户/不提醒/不计净值都不算，日期按本地算', async()=>{

@@ -73,7 +73,7 @@ try{
     assert.equal(await ev("(async()=>{const r=await fetch('/api/session');return (await r.json()).initialized;})()"),false,'没设密码前服务端不应有 vault');
   });
   await test('setting the password from the wizard creates the vault and continues into the guide',async()=>{
-    await ev("document.querySelector('#onbPw').value='Ab12';document.querySelector('#onbPw2').value='Ab12';document.querySelector('#onbNext').click()");
+    await ev("document.querySelector('#onbPw').value='Ab1234';document.querySelector('#onbPw2').value='Ab1234';document.querySelector('#onbNext').click()");
     const ok=await waitFor("document.querySelector('#onbTitle').textContent==='这是你的家底'");
     assert.equal(ok,true,'仍停在密码步，错误提示：'+await ev("(document.querySelector('#onbPwErr')||{}).textContent"));
     assert.equal(await ev('window.JIADI_NEEDS_PASSWORD'),false);
@@ -85,7 +85,7 @@ try{
   await test('after finishing the guide the app is usable and the ledger persists through a reload',async()=>{
     await ev("document.querySelector('#onbSkip').click()");
     assert.equal(await waitFor("document.getElementById('onb').classList.contains('on')===false"),true);
-    await ev("accountFormDrawer(null);document.querySelector('#f_name').value='网关验收';document.querySelector('#f_amount').value='1234.56';document.querySelector('#f_save').click()");
+    await ev("accountFormDrawer(null);document.querySelector('#f_name').value='网关验收';document.querySelector('#f_amount_bank').value='1234.56';document.querySelector('#f_save').click()");
     assert.equal(await waitFor("ACCOUNTS.length===1"),true);
     assert.equal(await ev('TOT().N'),1234.56);
     await app.reload();
@@ -98,7 +98,7 @@ try{
     await ev("window.__dl=[]; window.saveDownload=function(b,n){b.text().then(t=>window.__dl.push({name:n,type:b.type,head:t.slice(0,40)}));};");
     await ev("(()=>{exportCSV();return 'started';})()");
     assert.equal(await waitFor("!!document.querySelector('#modalMask.on')"),true,'导出必须先验证密码');
-    await ev("document.querySelector('#modalInput').value='Ab12';document.querySelector('#modalOk').click()");
+    await ev("document.querySelector('#modalInput').value='Ab1234';document.querySelector('#modalOk').click()");
     assert.equal(await waitFor("window.__dl.length>0"),true,'应产出一个下载文件');
     const dl=await ev('window.__dl[0]');
     assert.match(dl.name,/^jiadi-accounts-\d{4}-\d{2}-\d{2}\.csv\.encrypted\.json$/,'文件名要能看出是加密信封，实际：'+dl.name);
@@ -114,7 +114,7 @@ try{
     await ev("window.__dl=[]; window.saveDownload=function(b,n){b.text().then(t=>window.__dl.push({name:n,text:t}));};");
     await ev("(()=>{exportJSON();return 'go';})()");
     assert.equal(await waitFor("!!document.querySelector('#modalMask.on')"),true);
-    await ev("document.querySelector('#modalInput').value='Ab12';document.querySelector('#modalOk').click()");
+    await ev("document.querySelector('#modalInput').value='Ab1234';document.querySelector('#modalOk').click()");
     assert.equal(await waitFor('window.__dl.length>0'),true);
     const backupEnv=await ev("window.__dl[0].text");
     assert.match(await ev("window.__dl[0].name"),/\.json\.encrypted\.json$/);
@@ -122,11 +122,11 @@ try{
     await ev("window.__dl=[];");
     await ev("(()=>{exportCSV();return 'go';})()");
     assert.equal(await waitFor("!!document.querySelector('#modalMask.on')"),true);
-    await ev("document.querySelector('#modalInput').value='Ab12';document.querySelector('#modalOk').click()");
+    await ev("document.querySelector('#modalInput').value='Ab1234';document.querySelector('#modalOk').click()");
     assert.equal(await waitFor('window.__dl.length>0'),true);
     const csvEnv=await ev("window.__dl[0].text");
     // 3) 造出差异：多一个账户
-    await ev("accountFormDrawer(null);document.querySelector('#f_name').value='导入前新增';document.querySelector('#f_amount').value='9';document.querySelector('#f_save').click()");
+    await ev("accountFormDrawer(null);document.querySelector('#f_name').value='导入前新增';document.querySelector('#f_amount_bank').value='9';document.querySelector('#f_save').click()");
     assert.equal(await waitFor('ACCOUNTS.length===2'),true);
     // 注入文件选择器（真 File + FileReader）
     await ev("window.__fileText="+JSON.stringify(backupEnv)+";");
@@ -134,14 +134,14 @@ try{
     // 4) 解密下载：只下载明文，不改账本
     await ev("window.__dl=[]; (()=>{ __injectFile('backup.json'); decryptFile(); __restoreClick(); return 'go'; })()");
     assert.equal(await waitFor("!!document.querySelector('#modalMask.on')"),true,'解密下载要输密码');
-    await ev("document.querySelector('#modalInput').value='Ab12';document.querySelector('#modalOk').click()");
+    await ev("document.querySelector('#modalInput').value='Ab1234';document.querySelector('#modalOk').click()");
     assert.equal(await waitFor('window.__dl.length>0'),true,'解密下载应产出明文文件');
     assert.match(await ev("window.__dl[0].name"),/^jiadi-\d{4}-\d{2}-\d{2}\.json$/,'明文应还原成原文件名');
     assert.equal(await ev('ACCOUNTS.length'),2,'解密下载不得改动现有账本');
     // 5) 导入账本：加密备份 → 输密码 → 确认 → 覆盖
     await ev("(async()=>{ __injectFile('backup.json'); importLedger(); __restoreClick(); return true; })()");
     assert.equal(await waitFor("!!document.querySelector('#modalMask.on')"),true);
-    await ev("document.querySelector('#modalInput').value='Ab12';document.querySelector('#modalOk').click()");
+    await ev("document.querySelector('#modalInput').value='Ab1234';document.querySelector('#modalOk').click()");
     assert.equal(await waitFor("(document.querySelector('#modalTitle')||{}).textContent==='导入账本？'"),true,'导入前必须二次确认');
     await ev("document.querySelector('#modalOk').click()");
     assert.equal(await waitFor('ACCOUNTS.length===1'),true,'导入后应覆盖回 1 个账户');
@@ -150,7 +150,7 @@ try{
     await ev("window.__fileText="+JSON.stringify(csvEnv)+"; window.__dl=[];");
     await ev("(()=>{ __injectFile('accounts.json'); importLedger(); __restoreClick(); return 'go'; })()");
     assert.equal(await waitFor("!!document.querySelector('#modalMask.on')"),true,'加密文件仍要先解密');
-    await ev("document.querySelector('#modalInput').value='Ab12';document.querySelector('#modalOk').click()");
+    await ev("document.querySelector('#modalInput').value='Ab1234';document.querySelector('#modalOk').click()");
     assert.equal(await waitFor("/这不是账本备份/.test((document.querySelector('#toast')||{}).textContent||'')"),true,'选到 CSV 应明确拒绝');
     assert.equal(await ev('ACCOUNTS.length'),1,'拒绝时不得改动账本');
     assert.equal(await ev("document.querySelector('#modalMask').classList.contains('on')"),false,'拒绝时不应弹导入确认');
@@ -158,7 +158,7 @@ try{
     await ev("window.__fileText="+JSON.stringify(csvEnv)+"; window.__dl=[];");
     await ev("(()=>{ __injectFile('accounts.json'); decryptFile(); __restoreClick(); return 'go'; })()");
     assert.equal(await waitFor("!!document.querySelector('#modalMask.on')"),true);
-    await ev("document.querySelector('#modalInput').value='Ab12';document.querySelector('#modalOk').click()");
+    await ev("document.querySelector('#modalInput').value='Ab1234';document.querySelector('#modalOk').click()");
     assert.equal(await waitFor('window.__dl.length>0'),true,'解密下载应产出明文 CSV');
     assert.match(await ev('window.__dl[0].name'),/^jiadi-accounts-\d{4}-\d{2}-\d{2}\.csv$/,'CSV 明文应还原原文件名');
     assert.match(await ev('window.__dl[0].text'),/"名称","类别","成员"/,'内容应是明文 CSV 表头（含引号）');
@@ -192,7 +192,7 @@ try{
     assert.equal(await ev("localStorage.getItem('jiadi.lockPending')"),'1');
     await app.cdp.send('Page.navigate',{url:origin+'/'});
     assert.equal(await waitFor("!!document.getElementById('connectionGate') && document.getElementById('connectionGate').hidden===false && /解锁/.test(document.getElementById('connectionGate').textContent)"),true,'应显示解锁页');
-    assert.equal(await ev("(()=>{const f=document.querySelector('#connectionGate form');if(!f)return 'no form';f.querySelector('input').value='Ab12';f.querySelector('button').click();return 'clicked';})()"),'clicked');
+    assert.equal(await ev("(()=>{const f=document.querySelector('#connectionGate form');if(!f)return 'no form';f.querySelector('input').value='Ab1234';f.querySelector('button').click();return 'clicked';})()"),'clicked');
     assert.equal(await waitFor("document.getElementById('connectionGate').hidden===true",15000),true,'一次解锁就应进入应用，不能被残留的补锁标记顶回锁定页');
     assert.equal(await ev("localStorage.getItem('jiadi.lockPending')"),null,'解锁成功后补锁标记应被清掉');
     assert.equal(await ev("typeof ACCOUNTS==='object' && ACCOUNTS.length>=1"),true,'解锁后应读到账本');

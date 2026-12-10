@@ -40,7 +40,7 @@ try{
     assert.match(gateText,/建立共享账本|设置一个账本密码/);
   });
   await test('setup password creates the shared session and loads the app',async()=>{
-    await ev(`(()=>{const f=document.querySelector('#connectionGate form');f.password.value='Ab12';f.confirm.value='Ab12';})()`);
+    await ev(`(()=>{const f=document.querySelector('#connectionGate form');f.password.value='Ab1234';f.confirm.value='Ab1234';})()`);
     await ev(`document.querySelector('#connectionGate form').requestSubmit()`);
     for(let i=0;i<80;i++){
       if(await ev("typeof S!=='undefined' && document.querySelector('.view.is-active')"))break;
@@ -51,7 +51,7 @@ try{
     assert.match(await ev("document.getElementById('sharedStatusText').textContent"),/共享账本已连接/);
   });
   await test('creating an account persists through HTTP reload',async()=>{
-    await ev("accountFormDrawer(null);$('#f_name').value='验收现金';$('#f_amount').value='1234.56';$('#f_save').click()");
+    await ev("accountFormDrawer(null);$('#f_name').value='验收现金';$('#f_amount_bank').value='1234.56';$('#f_save').click()");
     for(let i=0;i<40;i++){if(await ev('ACCOUNTS.length===1'))break;await new Promise(r=>setTimeout(r,50));}
     assert.equal(await ev('ACCOUNTS.length'),1);
     assert.equal(await ev('TOT().N'),1234.56);

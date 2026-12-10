@@ -15,7 +15,7 @@ const log=text=>{const row=document.createElement('div');row.textContent=text;ou
 const equal=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(JSON.stringify(a)+' != '+JSON.stringify(b));};
 const check=(value,message)=>{if(!value)throw new Error(message);};
 const clone=o=>JSON.parse(JSON.stringify(o));
-let ledger={v:1,accounts:[{id:'cash',name:'共享现金',cat:'现金',member:'我',amount:100,prev:100,date:'2026-11-06'}],members:[{name:'我'}],archived:[],snapshots:[]},revision=0,logs=[],password='abc1',uncertain=false,denySave=false,exportCalls=0,expired=false,notifySaved=null,notifyTests=0;
+let ledger={v:1,accounts:[{id:'cash',name:'共享现金',cat:'现金',member:'我',amount:100,prev:100,date:'2026-11-06'}],members:[{name:'我'}],archived:[],snapshots:[]},revision=0,logs=[],password='abc123',uncertain=false,denySave=false,exportCalls=0,expired=false,notifySaved=null,notifyTests=0;
 window.transport=async(path,options={})=>{
   const input=options.body?JSON.parse(options.body):{},method=options.method||'GET';let status=200,data;
   if(expired)return {ok:false,status:401,async json(){return {error:'请登录共享账本'};}};
@@ -56,7 +56,7 @@ window.transport=async(path,options={})=>{
 const domain=${JSON.stringify(domain)},html=${JSON.stringify(html)};
 async function create(){
   const frame=document.createElement('iframe');frame.style.cssText='width:720px;height:900px';document.querySelector('#frames').appendChild(frame);frames.push(frame);
-  const header='<script>window.JIADI_DOMAIN=(()=>{'+domain+';return {normalizeData};})();window.fetch=(...args)=>parent.transport(...args);history.replaceState=()=>{};<'+'/script>';
+  const header='<script>window.JIADI_DOMAIN=(()=>{'+domain+';return {normalizeData,suggestPhysical,listPhysicalPending,defaultPhysCatalog,physRateFromTier,physTierFromRate,physicalIsStale,PHYS_MODES,BUILTIN_PHYS_CATALOG};})();window.fetch=(...args)=>parent.transport(...args);history.replaceState=()=>{};<'+'/script>';
   frame.srcdoc=header+html;
   for(let i=0;i<100;i++){await new Promise(r=>setTimeout(r,20));try{if(frame.contentWindow.eval('typeof S!=="undefined"'))break;}catch{}}
   const ev=async code=>{const value=await frame.contentWindow.eval(code);await new Promise(r=>setTimeout(r,0));return value;};
@@ -84,7 +84,10 @@ await test('a lost save response requires refresh and reconciles committed serve
   uncertain=true;await a("(async()=>{accountDrawer('cash');$('#quickVal').value='150';await $('#quickSave').onclick();})()");equal(ledger.accounts[0].amount,150);
   const result=await a("({amount:TOT().N,uncertain:uncertainSave,message:$('#toast').textContent,revision:SHARED.revision})");
   check(result.amount===140||(result.amount===150&&!result.uncertain&&result.revision===revision),JSON.stringify(result));
-  check((await a("$('#toast').textContent")).includes('未确认'),'missing uncertain outcome');await a("document.querySelector('#sharedStatus button').onclick()");equal(await a('TOT().N'),150);
+  /* 现在保存结果未确认时会立刻向服务端对账：真写进去了就自动应用远端并提示「对账完成」，
+     真没写进去才停在「未确认」。两种文案都算告知了用户，但必须二选一出现。 */
+  const outcome = await a("$('#toast').textContent");
+  check(/未确认|对账完成/.test(outcome), 'missing uncertain/reconcile outcome: '+outcome);await a("document.querySelector('#sharedStatus button').onclick()");equal(await a('TOT().N'),150);
 });
 await test('export cancellation and wrong passwords create no downloadable plaintext',async()=>{
   await a("window.downloaded=[];saveDownload=(blob,name)=>downloaded.push({blob,name});void exportJSON()");equal(await a('downloaded.length'),0);
@@ -93,14 +96,14 @@ await test('export cancellation and wrong passwords create no downloadable plain
 });
 await test('correct shared password creates only encrypted JSON and CSV envelopes',async()=>{
   for(const fn of ['exportJSON','exportCSV']){
-    await a('void '+fn+'()');await a("(async()=>{$('#modalInput').value='abc1';await $('#modalOk').onclick();})()");
+    await a('void '+fn+'()');await a("(async()=>{$('#modalInput').value='abc123';await $('#modalOk').onclick();})()");
     check(await a("downloaded.at(-1).name.endsWith('.encrypted.json')"),'unencrypted file suffix');equal(await a("downloaded.at(-1).blob.text().then(JSON.parse).then(x=>x.format)"),'jiadi.encrypted');
   }equal(exportCalls,2);
 });
 await test('cancelling an in-flight export does not download after its response arrives',async()=>{
   const original=window.transport;let release;
   window.transport=async(path,options)=>{if(path==='/api/export')await new Promise(r=>release=r);return original(path,options);};
-  const count=await a('downloaded.length');await a("void exportJSON();$('#modalInput').value='abc1';void $('#modalOk').onclick()");
+  const count=await a('downloaded.length');await a("void exportJSON();$('#modalInput').value='abc123';void $('#modalOk').onclick()");
   for(let i=0;i<100&&!release;i++)await new Promise(r=>setTimeout(r,10));
   check(!!release,'export request did not start');await a("$('#modalCancel').click()");release();await new Promise(r=>setTimeout(r,40));equal(await a('downloaded.length'),count);window.transport=original;
 });
@@ -133,8 +136,8 @@ await test('shared reports use encrypted export rather than bypassing the passwo
   await a("show('report');$('#rpPrint').click()");check((await a("$('#modalTitle').textContent")).includes('加密导出'),'report export bypassed password');await a("$('#modalCancel').click()");
 });
 await test('shared password verification and change are used for the privacy lock',async()=>{
-  await a("(async()=>{await setPin('new2','abc1');lockOn();askUnlock();$('#modalInput').value='abc1';await $('#modalOk').onclick();})()");equal(await a('S.privacy'),true);
-  await a("(async()=>{$('#modalInput').value='new2';await $('#modalOk').onclick();})()");equal(await a('S.privacy'),false);equal(password,'new2');
+  await a("(async()=>{await setPin('new234','abc123');lockOn();askUnlock();$('#modalInput').value='abc123';await $('#modalOk').onclick();})()");equal(await a('S.privacy'),true);
+  await a("(async()=>{$('#modalInput').value='new234';await $('#modalOk').onclick();})()");equal(await a('S.privacy'),false);equal(password,'new234');
 });
 await test('notify drawer lists rows, keeps masked secrets and saves row edits',async()=>{
   await a('(async()=>{await notifyDrawer();})()');
