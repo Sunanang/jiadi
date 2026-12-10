@@ -9,6 +9,13 @@ if [[ -z "$FNPACK" ]]; then
   else echo "错误: 未找到 fnpack" >&2; exit 1; fi
 fi
 
+# 本机 fnpack 若没有 cert 子命令（<1.3.3），打出来的包不带开发者签名：
+# 侧载照常能装，但提交应用中心审核会被拒（「安装文件缺少可信签名信息」）。
+# 上架包一律由 CI 产出（release.yml 固定 fnpack 1.3.3 并导入证书）。
+if ! "$FNPACK" --help 2>&1 | grep -q 'cert'; then
+  echo "提示: 本机 fnpack 不支持签名（无 cert 子命令），本次产物未签名；上架包请用 CI 构建。" >&2
+fi
+
 VERSION="$(node -p "require('$ROOT/package.json').version")"
 MANIFEST_VER="$(sed -n 's/^version[[:space:]]*=[[:space:]]*//p' "$ROOT/fnos/manifest" | head -1 | tr -d '[:space:]')"
 UI_VER="$(sed -n "s/^const APP_VERSION = '\([0-9.]*\)';.*/\1/p" "$ROOT/jiadi-ui.html" | head -1)"
