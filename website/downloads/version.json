@@ -1,13 +1,13 @@
 {
-  "tag": "v0.6.0",
-  "name": "家底 v0.6.0",
+  "tag": "v0.6.1",
+  "name": "家底 v0.6.1",
   "publishedAt": "2026-12-10",
-  "releasePage": "https://github.com/Sunanang/jiadi/releases/tag/v0.6.0",
+  "releasePage": "https://github.com/Sunanang/jiadi/releases/tag/v0.6.1",
   "assets": [
     {
-      "name": "jiadi-0.6.0-fnos-all.fpk",
-      "size": 263682,
-      "sha256": "bc672c2222796713aa9a1e8fc24da971fc2009d149c30e288660193c8998f841"
+      "name": "jiadi-0.6.1-fnos-all.fpk",
+      "size": 266666,
+      "sha256": "c127a10d4d0fef9e502997c6a3206263edc00dcc9dd876e70369ec37a19faf88"
     }
   ]
 }
