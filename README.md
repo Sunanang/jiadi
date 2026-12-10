@@ -221,6 +221,7 @@ npm run shots          # 用演示数据重新生成 docs/screenshots/
 
 - 浏览器测试走 `tests/browser.mjs` 自带的无头会话，不碰你正在用的浏览器配置；可用环境变量 `CHROME_PATH` 指定可执行文件。
 - 打包：`npm run pack:fpk`（需 `fnpack`，PATH 或 `~/.local/bin`），产物在 `dist/`；`scripts/build-fpk.sh` 会校验 `package.json`、`fnos/manifest`、`APP_VERSION` 三处版本号一致才出包。
+- 签名：**本地 fnpack 是 1.2.3，打不出签名包**（侧载可用，提交应用中心审核会被拒）；上架包由 CI 产出——`release.yml` 固定 fnpack 1.3.3、导入开发者证书后自动签名，并用 `scripts/verify-fpk-signature.py --require-signed` 卡住未签名的产物。证书配置与坑见 [FPK 签名说明](docs/fpk-signing.md)。
 - 部署后自检：`JIADI_SSH_HOST=<NAS> JIADI_NAS_URL=http://<NAS>:<端口>/app/jiadi bash verify.sh`（详见文件头注释）。
 - 验收结论与边界见 [验收记录](docs/ACCEPTANCE.md)，人工发版步骤见 [人工验收清单](人工验收清单.md)。
 

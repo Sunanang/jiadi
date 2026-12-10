@@ -258,6 +258,7 @@
     <a class="brand" href="#top"><img src="assets/icon.png" width="256" height="256" alt="家底" /><span><b>家底</b><i>家庭资产台账</i></span></a>
     <nav class="nav" aria-label="页面导航">
       <a href="#why" class="opt">为什么不记流水</a>
+      <a href="#physical">实物资产</a>
       <a href="#ui">界面</a>
       <a href="#install">安装</a>
       <a href="#faq">常见问题</a>
@@ -339,6 +340,34 @@
     </div>
   </section>
 
+  <section id="physical">
+    <div class="wrap">
+      <div class="sec-head"><span>Physical</span><h2>房子车子，也是家底</h2></div>
+      <p class="sec-desc">账户余额只覆盖了钱的一半。房子、车子、相机、手表这些不会出现在银行 App 里的东西，同样决定这个家有多少钱。家底把它们当成普通账户来盘，只是多问一句：多少钱买的、什么时候买的。</p>
+      <div class="grid">
+        <div class="card"><h3>按品类给估值</h3><p>内置住宅、车辆、手机、电脑、影像器材、手表珠宝、家电家具、乐器运动八类，各自带一条默认曲线；不够用可以自建品类。</p></div>
+        <div class="card"><h3>折旧还是增值，自己定</h3><p>同一件东西可以按年化折旧、持平或增值来算，比例随时可改。系统给的估值只是草稿，逐件确认过才写进账本。</p></div>
+        <div class="card"><h3>本地估算，不联网</h3><p>不查二手行情、不接估价接口。数字全部按你自己的成本和年限算出来，出不了这台机器。</p></div>
+      </div>
+      <div class="table-wrap" style="margin-top:18px">
+        <table>
+          <thead><tr><th>品类</th><th>默认口径</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>住宅</td><td>持平</td><td>按买入价记，不猜涨跌</td></tr>
+            <tr><td>车辆</td><td>年折旧 20%</td><td>落地即贬值，按整月累计</td></tr>
+            <tr><td>手机</td><td>年折旧 35%</td><td>数码换代最快，曲线最陡</td></tr>
+            <tr><td>电脑</td><td>年折旧 20%</td><td>按整月累计，越久折得越平</td></tr>
+            <tr><td>影像器材</td><td>年折旧 20%</td><td>镜头机身都能单独建一条</td></tr>
+            <tr><td>手表珠宝</td><td>持平</td><td>默认不涨不跌，比例可调</td></tr>
+            <tr><td>家电家具</td><td>年折旧 10%</td><td>耐用品，慢慢折</td></tr>
+            <tr><td>乐器运动</td><td>年折旧 20%</td><td>确实在涨的可以改成增值</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">估值有硬边界：折旧不会低于买入价的 5%，增值不会超过买入价的 200%（没填买入价时，不超过上次估值的 150%）。这些是记账口径，不是市场报价。</p>
+    </div>
+  </section>
+
   <section id="ui">
     <div class="wrap">
       <div class="sec-head"><span>Interface</span><h2>七个视图，一眼看懂</h2></div>
@@ -358,7 +387,7 @@
   <section id="features">
     <div class="wrap">
       <div class="sec-head"><span>Features</span><h2>该有的都有，不该有的不做</h2></div>
-      <p class="sec-desc">从 0.3 到 0.5，修的都是同一件事：账本不能坏、数据不能丢、界面不能骗人。</p>
+      <p class="sec-desc">从 0.3 到 0.6，修的都是同一件事：账本不能坏、数据不能丢、界面不能骗人。</p>
       <div class="grid">
         <div class="card"><h3>盘点即历史</h3><p>每次填余额自动写进历史，趋势图按月、按季或按年聚合成线，悬停看当期数值。</p></div>
         <div class="card"><h3>多端一份账本</h3><p>电脑与手机访问同一服务。另一台改了会自动同步过来；如果你正在填，就拒绝覆盖并提示先处理当前输入。</p></div>
@@ -453,6 +482,10 @@ npm start   # http://localhost:8080</pre>
       <details>
         <summary>需要连银行吗？数据会上传吗？</summary>
         <p>不连。不接任何银行、券商或第三方接口，也不会把账本发到任何服务器。所有数据就在你自己那台机器上的 <code>data/ledger.json</code> 里。</p>
+      </details>
+      <details>
+        <summary>房子车子这类东西怎么算？</summary>
+        <p>按品类建一个账户，填买入价和买入时间，家底给一条默认的折旧或增值曲线算出估值。这个数是草稿，要你逐件确认才进账本；比例随时能改，也可以自建品类。全程本地计算，不查行情、不接估价接口。</p>
       </details>
       <details>
         <summary>手机能用吗？</summary>
