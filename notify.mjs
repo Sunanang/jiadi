@@ -5,6 +5,8 @@
  * 配置存在数据目录的 notify.json（0600），不进账本——账本会下发给每个客户端。
  */
 
+import { physicalIsStale } from './ledger-domain.mjs';
+
 export const CHANNELS = [
   { key: 'wechat',    name: '企业微信（群机器人）', kind: 'url',  env: 'WECHAT_WEBHOOK_URL' },
   { key: 'dingtalk',  name: '钉钉（群机器人）',     kind: 'url',  env: 'DINGTALK_WEBHOOK_URL' },
@@ -569,7 +571,7 @@ async function sendMail(params, message) {
   }
 }
 
-/* ---------------- 摘要内容（纯文本，不带具体金额） ---------------- */
+/* ---------------- 摘要内容（纯文本；净值差额是条数级摘要，不带 ¥ 与账户明细） ---------------- */
 
 /** 本地日历日（yyyy-mm-dd）。注意不能用 toISOString：那是 UTC，东八区 00:00–08:00 会差一天。 */
 const localYmd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -580,14 +582,11 @@ export function buildDigest(ledger, now = new Date(), opts = {}) {
   const ym = localYmd(now).slice(0, 7);
   const today = localYmd(now);
   const checkinMissing = !snapshots.some(s => s.month === ym);
-  const staleDays = Number(opts.staleDays || 45);
+  /* 与首页/明细同一套「顺延 N 个月」陈旧口径；默认 2 个月，可用 opts.staleMonths 覆盖 */
+  const staleMonths = Math.max(1, Number(opts.staleMonths || 2) || 2);
   /* 与首页提醒口径一致：关户 / 不参与提醒 / 不计入净值的账户都不提醒 */
   const remindable = a => !a.closed && a.remind !== false && a.inNet !== false;
-  const stale = accounts.filter(a => {
-    if (!remindable(a)) return false;
-    const t = Date.parse(String(a.date || '') + 'T00:00:00');
-    return Number.isFinite(t) && (now.getTime() - t) / 86400000 > staleDays;
-  }).length;
+  const stale = accounts.filter(a => remindable(a) && physicalIsStale(a, today, staleMonths)).length;
   const lead = Number(opts.dueLeadDays || 30);
   const dueSoon = accounts.filter(a => {
     if (!a.due || !remindable(a)) return false;
@@ -609,7 +608,7 @@ export function buildDigest(ledger, now = new Date(), opts = {}) {
 
   const lines = [];
   lines.push(ym + ' 盘点：' + (checkinMissing ? '还没盘' : '已盘点'));
-  if (stale) lines.push('超过 ' + staleDays + ' 天没更新的账户：' + stale + ' 个');
+  if (stale) lines.push('超过 ' + staleMonths + ' 个月没更新的账户：' + stale + ' 个');
   if (dueSoon) lines.push('未来 ' + lead + ' 天内到期：' + dueSoon + ' 个');
   if (delta !== null) {
     const label = String(prevSnap.month) === adjacentMonth ? '净值较上期' : ('净值较 ' + prevSnap.month);

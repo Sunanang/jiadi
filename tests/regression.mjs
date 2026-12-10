@@ -22,7 +22,7 @@ await test('JSON backup round-trip preserves snapshots, members and account hist
 });
 await test('empty backups remain empty after refresh without resurrecting demo history',async()=>{await seed({v:1,accounts:[],members:[],archived:[],snapshots:[]});await app.reload();assert.deepEqual(await ev('dataState().snapshots'),[]);assert.equal(await ev('ACCOUNTS.length'),0);});
 await test('first account creates a valid member and remains valid on reload',async()=>{
-  await ev("accountFormDrawer(null);$('#f_name').value='新账户';$('#f_amount').value='0';$('#f_save').click()");
+  await ev("accountFormDrawer(null);$('#f_name').value='新账户';$('#f_amount_bank').value='0';$('#f_save').click()");
   assert.equal(await ev('ACCOUNTS.length'),1);assert.equal(await ev('MEMBERS[0].name===ACCOUNTS[0].member'),true);await app.reload();assert.equal(await ev('ACCOUNTS.length'),1);
 });
 await test('malformed imports rejected atomically',async()=>{
@@ -43,18 +43,27 @@ await test('strict money input accepts zero/cents and rejects invalid, negative 
   await seed();assert.deepEqual(await ev("['0','1,234.56','-1','1e3','abc','1.234','9'.repeat(400)].map(parseAmount)"),[0,1234.56,null,null,null,null,null]);
   await ev("accountDrawer('cash');$('#quickVal').value='0';$('#quickSave').click()");assert.equal(await ev("ACCOUNTS.find(a=>a.id==='cash').amount"),0);
 });
+await test('existing snapshots land on the checkin summary, and 再次盘点 enters the form',async()=>{
+  await seed();                                  // fixture 自带 2026-09/2026-10 快照
+  await ev("show('checkin')");
+  assert.equal(await ev("!!document.querySelector('#ckAgain')"),true,'有快照时应先落在落点页');
+  assert.equal(await ev("!!document.querySelector('#markAll')"),false,'落点页不该直接出现录入框');
+  assert.match(await ev("document.querySelector('#v-checkin .topbar .sub').textContent"),/盘点/);
+  await ev("$('#ckAgain').click()");
+  assert.equal(await ev("!!document.querySelector('#markAll')"),true,'点「再次盘点本月」后应进入录入');
+});
 await test('checkin carries CURRENT balances, excludes closed accounts, respects net-worth flags',async()=>{
-  await seed();await ev("show('checkin');$('#markAll').click()");assert.equal(await ev('S.checkin.values.cash'),100);assert.equal(await ev('checkinTotal()'),80);assert.equal(await ev("document.querySelector('#v-checkin input[data-id=closed]')===null"),true);
+  await seed();await ev("S.checkin.forceNew=true;show('checkin');$('#markAll').click()");assert.equal(await ev('S.checkin.values.cash'),100);assert.equal(await ev('checkinTotal()'),80);assert.equal(await ev("document.querySelector('#v-checkin input[data-id=closed]')===null"),true);
   await ev("document.querySelector('#v-checkin input[data-id=cash]').value='wrong';document.querySelector('#v-checkin input[data-id=cash]').dispatchEvent(new Event('input'))");assert.equal(await ev("$('#nextStep').disabled"),true);
 });
 await test('unchanged checkin refreshes dates and history; real undo restores full data and saved storage',async()=>{
   await seed();const before=await ev('JSON.stringify(dataState())');
-  await ev("show('checkin');$('#markAll').click();$('#nextStep').click();$('#submitStep').click()");
+  await ev("S.checkin.forceNew=true;show('checkin');$('#markAll').click();$('#nextStep').click();$('#submitStep').click()");
   assert.equal(await ev('S.checkin.step'),3);assert.equal(await ev("ACCOUNTS.find(a=>a.id==='cash').date===todayStr()"),true);assert.equal(await ev("ACCOUNTS.find(a=>a.id==='cash').prev"),100);
   await ev('undoCheckin()');assert.equal(await ev('JSON.stringify(dataState())'),before);await app.reload();assert.equal(await ev('JSON.stringify(dataState())'),before);
 });
 await test('changed checkin preview matches saved result and updates debt with correct sign',async()=>{
-  await seed();await ev("S.checkin.values={cash:125,debt:10};S.checkin.jumpsOk=true;show('checkin');$('#nextStep').click();$('#submitStep').click()");
+  await seed();await ev("S.checkin.values={cash:125,debt:10};S.checkin.jumpsOk=true;S.checkin.forceNew=true;show('checkin');$('#nextStep').click();$('#submitStep').click()");
   assert.equal(await ev('TOT().N'),115);assert.equal(await ev('S.checkin.result.total'),115);assert.equal(await ev('byMember()[0].chg'),35);
   await ev("(async()=>{accountDrawer('cash');$('#quickVal').value='130';await $('#quickSave').onclick();await undoCheckin();})()");assert.equal(await ev('TOT().N'),120);assert.match(await ev("$('#toast').textContent"),/无法安全撤销/);
 });
@@ -91,12 +100,12 @@ await test('same-month selection is chronological and honors first/average/last 
   for(const [policy,value] of [['取第一个',100],['取平均',200],['取当月最后一个',300]]){assert.equal(await ev(`PREF.multiPoint='${policy}';series().A[0]`),value);}
 });
 await test('privacy hover, chart redraw, navigation and exports do not expose amounts; unlock rerenders',async()=>{
-  await seed();await ev("PREF.peopleMode='强制显示';show('home');setPin('abc1');lockOn();document.querySelector('#v-home [data-mi]').dispatchEvent(new MouseEvent('mouseenter'))");
+  await seed();await ev("PREF.peopleMode='强制显示';show('home');setPin('abc123');lockOn();document.querySelector('#v-home [data-mi]').dispatchEvent(new MouseEvent('mouseenter'))");
   assert.doesNotMatch(await ev("$('#donutL').textContent"),/\d/);await ev("drawChart('homeChart','all','month','homeTip')");assert.doesNotMatch(await ev("$('#homeChart').textContent"),/\d/);
   assert.doesNotMatch(await ev("Array.from(document.querySelectorAll('#v-home .group-h .sub')).map(x=>x.textContent).join('')"),/\d/);
   assert.equal(await ev("document.querySelector('#v-home [title]')===null"),true);
   await ev("show('detail');exportJSON()");assert.equal(await ev('S.view'),'home');assert.match(await ev("$('#toast').textContent"),/遮挡中|请先解锁/);   // 0.4.7 起文案为「遮挡中，请先输入应用密码解除」
-  await ev("askUnlock();$('#modalInput').value='abc1';$('#modalOk').click()");assert.equal(await ev('S.privacy'),false);assert.match(await ev("$('#v-home .eq-val').textContent"),/\d/);
+  await ev("askUnlock();$('#modalInput').value='abc123';$('#modalOk').click()");assert.equal(await ev('S.privacy'),false);assert.match(await ev("$('#v-home .eq-val').textContent"),/\d/);
 });
 await test('server ISO log times render as local minutes, legacy local strings pass through',async()=>{
   assert.equal(await ev("fmtLogTime('2026-11-07T03:18:10.627Z')"),'2026-11-07 11:18');
@@ -123,19 +132,19 @@ await test('corrupt storage rejects ordinary edits and only explicit replacement
 });
 await test('prototype-like imported account IDs accept and persist checkin inputs',async()=>{
   await seed({accounts:['__proto__','constructor','hasOwnProperty'].map(id=>account(id,10)),members:[{name:'我'}]});
-  await ev("show('checkin');for(const input of document.querySelectorAll('#v-checkin input[data-id]')){input.value='11';input.dispatchEvent(new Event('input'));}");
+  await ev("S.checkin.forceNew=true;show('checkin');for(const input of document.querySelectorAll('#v-checkin input[data-id]')){input.value='11';input.dispatchEvent(new Event('input'));}");
   assert.equal(await ev('checkinTotal()'),33);
   await ev("$('#nextStep').click();$('#submitStep').click()");assert.deepEqual(await ev('ACCOUNTS.map(a=>a.amount)'),[11,11,11]);
 });
 await test('cent amounts remain exact in totals, deltas, checkin previews and display',async()=>{
   await seed({accounts:[account('one',0.1,{prev:0}),account('two',0.2,{prev:0}),account('debt',0.3,{prev:0,cat:'负债',isDebt:true})],members:[{name:'我'}]});
   assert.deepEqual(await ev('TOT()'),{A:0.3,L:0.3,N:0});assert.equal(await ev('byMember()[0].chg'),0);assert.equal(await ev('delta().chg'),0);
-  await ev("show('checkin');$('#nextStep').click()");assert.equal(await ev('checkinTotal()'),0);assert.equal(await ev('fmtY(1234.56)'),'1,234.56');
+  await ev("S.checkin.forceNew=true;show('checkin');$('#nextStep').click()");assert.equal(await ev('checkinTotal()'),0);assert.equal(await ev('fmtY(1234.56)'),'1,234.56');
   await ev("$('#submitStep').click()");assert.equal(await ev('S.checkin.step'),3);
 });
 await test('valid aggregate snapshots can exceed the individual account amount limit',async()=>{
   await seed({accounts:[account('large1',1e12),account('large2',1e12)],members:[{name:'我'}]});
-  await ev("show('checkin');$('#nextStep').click();$('#submitStep').click()");
+  await ev("S.checkin.forceNew=true;show('checkin');$('#nextStep').click();$('#submitStep').click()");
   assert.equal(await ev('S.checkin.step'),3);assert.equal(await ev('getSnapshots().at(-1).A'),2e12);
   await app.reload();assert.equal(await ev('getSnapshots().at(-1).A'),2e12);
 });
@@ -151,9 +160,9 @@ await test('closed account inclusion edits survive reopening',async()=>{
   assert.equal(await ev('TOT().N'),100);
 });
 await test('PIN write failure preserves the previous persisted password and reports failure',async()=>{
-  await seed();await ev("setPin('old1');window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('vault quota')}");
-  try{assert.equal(await ev("setPin('new2')"),false);assert.equal(await ev("verifyPin('old1')"),true);assert.equal(await ev("verifyPin('new2')"),false);}finally{await ev('Storage.prototype.setItem=window.originalSet');}
-  await app.reload();assert.equal(await ev("verifyPin('old1')"),true);
+  await seed();await ev("setPin('old123');window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('vault quota')}");
+  try{assert.equal(await ev("setPin('new234')"),false);assert.equal(await ev("verifyPin('old123')"),true);assert.equal(await ev("verifyPin('new234')"),false);}finally{await ev('Storage.prototype.setItem=window.originalSet');}
+  await app.reload();assert.equal(await ev("verifyPin('old123')"),true);
 });
 await test('empty member names render literally and never create markup',async()=>{
   const name='<b data-injected="yes">成员</b>';
@@ -163,7 +172,7 @@ await test('empty member names render literally and never create markup',async()
 await test('cent-precision balances are displayed and summed without currency drift',async()=>{
   await seed({accounts:[account('a',0.1),account('b',0.2),account('d',0.2,{isDebt:true,cat:'负债'})],members:[{name:'我'}]});
   assert.equal(await ev('TOT().A'),0.3);assert.equal(await ev('TOT().N'),0.1);assert.equal(await ev('checkinTotal()'),0.1);assert.equal(await ev('fmtY(1234.56)'),'1,234.56');
-  await ev("S.checkin.values={a:0.15};show('checkin');$('#nextStep').click();if($('#jumpOk'))$('#jumpOk').click();$('#submitStep').click()");assert.equal(await ev('TOT().N'),0.15);
+  await ev("S.checkin.values={a:0.15};S.checkin.forceNew=true;show('checkin');$('#nextStep').click();if($('#jumpOk'))$('#jumpOk').click();$('#submitStep').click()");assert.equal(await ev('TOT().N'),0.15);
 });
 await test('JSON file input uses FileReader, asks before replacement, and accepts an empty backup',async()=>{
   await seed();const data={v:1,accounts:[],members:[],archived:[],snapshots:[]};
@@ -175,7 +184,7 @@ await test('JSON file input uses FileReader, asks before replacement, and accept
 await test('duplicate checkin forbid/overwrite/append policies persist the expected snapshot counts',async()=>{
   for(const [policy,expected] of [['禁止',1],['覆盖并提示',1],['保留多条',2]]){
     const data=fixture();data.snapshots=[{month:'2026-11',date:'2026-11-01',A:100,L:20}];await seed(data);
-    await ev(`PREF.dupCheckin='${policy}';show('checkin');$('#nextStep').click();$('#submitStep').click()`);
+    await ev(`PREF.dupCheckin='${policy}';S.checkin.forceNew=true;show('checkin');$('#nextStep').click();$('#submitStep').click()`);
     if(policy==='覆盖并提示'){assert.equal(await ev('S.checkin.step'),2);await ev("$('#modalOk').click()");}
     assert.equal(await ev('getSnapshots().length'),expected);assert.equal(await ev('S.checkin.step'),policy==='禁止'?2:3);
     if(policy!=='禁止')assert.equal(await ev('getSnapshots().at(-1).date'),'2026-11-06');
@@ -205,7 +214,7 @@ await test('password hashing matches SHA-256 and failed password persistence can
     const expected=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
     assert.equal(await ev(`sha256Hex(${JSON.stringify(value)})`),expected);
   }
-  await seed();await ev("(async()=>{S.privacy=false;window.setBackup=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('denied')};try{askSetPin();$('#modalInput').value='abc2';await $('#modalOk').onclick();}finally{Storage.prototype.setItem=window.setBackup;}})()");assert.equal(await ev('S.privacy'),false);assert.match(await ev("$('#toast').textContent"),/密码保存失败/);
+  await seed();await ev("(async()=>{S.privacy=false;window.setBackup=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('denied')};try{askSetPin();$('#modalInput').value='abc234';await $('#modalOk').onclick();}finally{Storage.prototype.setItem=window.setBackup;}})()");assert.equal(await ev('S.privacy'),false);assert.match(await ev("$('#toast').textContent"),/密码保存失败/);
 });
 await test('first-run onboarding collects the app password, refuses invalid input and cannot be skipped',async()=>{
   await ev("localStorage.removeItem('jiadi.onboarded.v1'); window.JIADI_NEEDS_PASSWORD=true; window.__setup=[]; window.JIADI_SHARED={request:async(p,o)=>{window.__setup.push([p,o&&o.body]);}}; hideOnb(); showOnb()");
@@ -218,13 +227,13 @@ await test('first-run onboarding collects the app password, refuses invalid inpu
   const diag=await ev("({err:($('#onbPwErr')||{}).textContent,title:(document.querySelector('#onbTitle')||{}).textContent,needs:String(window.JIADI_NEEDS_PASSWORD),step:onbStep,total:onbSteps().length})");
   assert.match(String(diag.err),/包含字母和数字/,'格式错误必须给出提示，实际：'+JSON.stringify(diag));
   assert.equal(await ev('window.__setup.length'),0,'非法密码不得提交');
-  await ev("$('#onbPw').value='Ab12';$('#onbPw2').value='Ab34';$('#onbNext').click()");
+  await ev("$('#onbPw').value='Ab1234';$('#onbPw2').value='Ab1235';$('#onbNext').click()");
   await new Promise(r=>setTimeout(r,40));
   assert.match(await ev("$('#onbPwErr').textContent"),/不一致/);
   assert.equal(await ev('window.__setup.length'),0);
-  await ev("$('#onbPw').value='Ab12';$('#onbPw2').value='Ab12';$('#onbNext').click()");
+  await ev("$('#onbPw').value='Ab1234';$('#onbPw2').value='Ab1234';$('#onbNext').click()");
   await new Promise(r=>setTimeout(r,60));
-  assert.deepEqual(await ev('window.__setup'),[['/api/setup',{password:'Ab12'}]]);
+  assert.deepEqual(await ev('window.__setup'),[['/api/setup',{password:'Ab1234'}]]);
   assert.equal(await ev('window.JIADI_NEEDS_PASSWORD'),false);
   assert.equal(await ev("$('#onbTitle').textContent"),'这是你的家底','设完之后进入引导正文');
   assert.equal(await ev("$('#onbSkip').style.display"),'','后续步骤恢复可跳过');
@@ -286,7 +295,7 @@ if(app.navigate) await test('direct file opening shows migration gate and does n
 else console.log('SKIP direct-file navigation (requires the CDP browser runner)');
 await test('new account IDs remain unique even within the same clock tick',async()=>{
   await seed({accounts:[],members:[],archived:[],snapshots:[]});
-  for(const name of ['first','second'])await ev(`accountFormDrawer(null);$('#f_name').value='${name}';$('#f_amount').value='1';$('#f_save').click()`);
+  for(const name of ['first','second'])await ev(`accountFormDrawer(null);$('#f_name').value='${name}';$('#f_amount_bank').value='1';$('#f_save').click()`);
   assert.equal(await ev('ACCOUNTS.length'),2);assert.equal(await ev('new Set(ACCOUNTS.map(a=>a.id)).size'),2);
 });
 await test('wipe clears historical operation logs along with ledger data',async()=>{
@@ -399,6 +408,21 @@ await test('period table shows year-over-year and dashes when last year is missi
   assert.match(txt,/同比/,'表头要有同比列');
   assert.match(txt,/\+50\.0%/,'2026-10 对 2025-10 应是 +50.0%');
   assert.equal(await ev("yoyOf('2024-10')"),null,'去年同月没有数据时必须给空，不许编数');
+});
+await test('physical asset suggestion can be adopted without changing cost',async()=>{
+  await seed({v:1,accounts:[{id:'phone',name:'手机',cat:'固定资产',member:'我',amount:4000,prev:4000,date:'2024-11-24',opened:'2024-11-24',inNet:true,remind:true,
+    physical:true,physCat:'phone',physMode:'depreciate',physRate:0.35,cost:4000,costDate:'2024-11-24'}],members:[{name:'我'}],archived:[],snapshots:[]});
+  const before=await ev("(()=>{const a=ACCOUNTS.find(x=>x.id==='phone');return {cost:a.cost,sug:suggestPhysical(a).amount};})()");
+  assert.equal(before.cost,4000);
+  assert.ok(before.sug < 4000, '折旧建议应低于购入价');
+  await ev("S.checkin.showPhysPending=true;S.checkin.forceNew=true;show('checkin')");
+  assert.match(await ev("$('#physPendingBox')&&$('#physPendingBox').textContent||''"),/实物建议/);
+  await ev("(async()=>{$$('#physPendingBox [data-phys-id]').forEach(el=>el.checked=true);await $('#physAdoptSel').onclick();})()");
+  const after=await ev("(()=>{const a=ACCOUNTS.find(x=>x.id==='phone');return {amount:a.amount,cost:a.cost};})()");
+  assert.equal(after.cost,4000,'采用建议不得改成本');
+  assert.equal(after.amount, before.sug);
+  await ev("show('detail');S.detail.physical=true;show('detail')");
+  assert.match(await ev("$('#v-detail').textContent"),/手机/);
 });
 await test('desktop/mobile render and SVG coordinates remain finite',async()=>{
   await seed();await ev("resetDB();setTheme('light');show('home');$('#toast').classList.remove('on')");await app.screenshot(resolve('audit/desktop.png'));await app.screenshot(resolve('audit/mobile.png'),390,844);

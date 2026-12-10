@@ -10,7 +10,7 @@ const domain=(await readFile(resolve('ledger-domain.mjs'),'utf8')).replaceAll('e
 const bootstrap=await readFile(resolve('shared-client.js'),'utf8');
 // srcdoc under file:// cannot replace its history URL. URL routing is covered by
 // the CDP runner; here the shim only skips that browser-specific URL write.
-const html='<script>window.JIADI_TEST_LOCAL=true;window.JIADI_DOMAIN=(()=>{'+domain+';return {normalizeData};})();{const NativeDate=Date;const now=new NativeDate(2026,10,6,0,30).getTime();window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};}history.replaceState=()=>{};addEventListener("error",e=>parent.recordTestError(e.message));</script>'+
+const html='<script>window.JIADI_TEST_LOCAL=true;window.JIADI_DOMAIN=(()=>{'+domain+';return {normalizeData,suggestPhysical,listPhysicalPending,defaultPhysCatalog,physRateFromTier,physTierFromRate,physicalIsStale,PHYS_MODES,BUILTIN_PHYS_CATALOG};})();{const NativeDate=Date;const now=new NativeDate(2026,10,6,0,30).getTime();window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};}history.replaceState=()=>{};addEventListener("error",e=>parent.recordTestError(e.message));</script>'+
   (await readFile(resolve('jiadi-ui.html'),'utf8')).replace('<script src="./shared-client.js"></script>','<script>'+bootstrap+'</script>').replaceAll('jiadi.',namespace);
 let suite=await readFile(new URL('./regression.mjs',import.meta.url),'utf8');
 suite=suite.slice(suite.indexOf('const ev=app.evaluate;'));

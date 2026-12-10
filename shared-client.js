@@ -25,7 +25,8 @@ window.JIADI_SCRIPT_OK=true;   // 供页面判断脚本真的加载了（缺尾�
     let raw=null;try{raw=localStorage.getItem('jiadi.data.v1');}catch{}
     screen('请通过飞牛应用或共享服务打开','在飞牛 NAS 应用中心打开「家底」，或运行 node server.mjs。旧浏览器数据不会自动覆盖共享账本。',raw?[['password','旧遮罩密码（未设过密码则为备份设置密码）']]:[],raw?'下载旧账本加密迁移备份':'知道了',async({password})=>{
       if(!raw)return;
-      if(!/^(?=.*[A-Za-z])(?=.*\d)\S{4,8}$/.test(password||''))throw new Error('密码需 4–8 位，包含字母和数字');
+      /* 旧本地账本的遮罩密码曾是 4–8 位，新规则是 6 位起：迁移校验只卡「字母+数字、4 位以上」，两种历史密码都能过 */
+      if(!/^(?=.*[A-Za-z])(?=.*\d)\S{4,}$/.test(password||''))throw new Error('密码需至少 4 位，包含字母和数字');
       let vault;try{vault=JSON.parse(localStorage.getItem('jiadi.privacy.vault'));}catch{throw new Error('旧密码记录损坏，请使用保留的旧版本恢复');}
       if(vault){
         if(!/^[a-f0-9]{32}$/.test(vault.salt)||!Number.isInteger(vault.iter)||vault.iter<1||vault.iter>100000)throw new Error('旧密码记录无效');
@@ -72,7 +73,7 @@ window.JIADI_SCRIPT_OK=true;   // 供页面判断脚本真的加载了（缺尾�
     }
     /* 解锁页：既是首次进入的门，也是自动上锁后的回退页 */
     function showLockScreen(){
-      screen('家底已锁定','为保护账本，已自动锁定。请输入应用密码解锁。注意：锁定前未提交的输入不会保留。',[['password','应用密码']],'解锁',async({password})=>{
+      screen('家底已锁定','为保护账本，已自动锁定。请输入应用密码解锁。盘点草稿若已暂存到服务端，解锁后会自动恢复。',[['password','应用密码']],'解锁',async({password})=>{
         await request('/api/unlock',{method:'POST',body:{password}});
         /* 用户明确输密码解锁了，「上次没锁成的补锁」这条意图就该作废：
            否则 enter() 会立刻再锁一次并弹回本页，表现成"密码对了却又回到锁定页"，要输两遍才能进。 */
@@ -139,10 +140,6 @@ window.JIADI_SCRIPT_OK=true;   // 供页面判断脚本真的加载了（缺尾�
         if(purged) setTimeout(()=>{try{statusText('已清理旧版本遗留在本机的账本副本 · 数据在服务端，不受影响');}catch{}},1200);
       }catch{}
       const script=document.createElement('script');script.textContent=document.getElementById('ledgerApp').textContent;document.body.appendChild(script);started=true;
-      /* 解锁后取回上次锁定前存的草稿 */
-      request('/api/draft').then(r=>{
-        if(r&&r.draft) setTimeout(()=>{ try{ window.jiadiSetDraft?.(r.draft); }catch{} }, 600);
-      }).catch(()=>{});
       statusText('共享账本已连接 · 版本 '+shared.revision+(authMode==='gateway'?' · 飞牛统一登录':''));
       async function sync(force=false){
         if(polling||window.JIADI_BUSY)return;polling=true;
@@ -165,20 +162,67 @@ window.JIADI_SCRIPT_OK=true;   // 供页面判断脚本真的加载了（缺尾�
       /* 空闲锁：与页面的交互刷新计时；后台轮询用的是 X-Jiadi-Background，不会续期。
          到点后先请服务端上锁（数据立即不再下发），再重载页面回到解锁页。 */
       const IDLE_MS=Number(status.idleLockMs)||15*60*1000;
-      let idleTimer=null,locking=false;
+      let idleTimer=null,locking=false,lastPing=0,draftTimer=null,draftGen=0;
+      /* 真人操作时节流打 /api/session（不带 Background），与服务端 lastActive 对齐。
+         间隔取 min(30s, 空闲时长/4)，避免最长近一分钟不同步导致服务端先锁、草稿 PUT 423。 */
+      const PING_MS=Math.max(10000, Math.min(30000, Math.floor(IDLE_MS/4)));
+      function touchServer(){
+        const t=Date.now();
+        if(t-lastPing<PING_MS)return;
+        lastPing=t;
+        request('/api/session').catch(()=>{});
+      }
+      /* 盘点输入防抖写草稿；draftGen 在 await 前后都检查，迟到 PUT 若已 Clear 则再 DELETE */
+      window.jiadiPersistDraft=()=>{
+        clearTimeout(draftTimer);
+        const gen=draftGen;
+        draftTimer=setTimeout(async()=>{
+          try{
+            if(gen!==draftGen)return;
+            const d=window.jiadiGetDraft?.();
+            if(!d){
+              /* 当天逐格清空后 GetDraft 为空：主动删服务端旧稿，避免刷新救回 */
+              if(gen===draftGen) await request('/api/draft',{method:'DELETE'}).catch(()=>{});
+              return;
+            }
+            if(gen!==draftGen)return;
+            await request('/api/draft',{method:'PUT',body:{draft:d}});
+            if(gen!==draftGen) await request('/api/draft',{method:'DELETE'}).catch(()=>{});
+          }catch{}
+        },1200);
+      };
+      window.jiadiClearDraft=async()=>{
+        draftGen++;
+        clearTimeout(draftTimer);
+        try{ return await request('/api/draft',{method:'DELETE'}); }catch(e){ return null; }
+      };
+      /* 解锁后取回草稿；恢复成功走 ClearDraft（抬 gen），避免与后续编辑竞态 */
+      request('/api/draft').then(r=>{
+        if(r&&r.draft) setTimeout(()=>{
+          try{
+            const ok = window.jiadiSetDraft?.(r.draft);
+            if(ok) window.jiadiClearDraft?.();
+          }catch{}
+        }, 600);
+      }).catch(()=>{});
       async function lockNow(){
         if(locking)return;
         if(!vaultReady)return;          // 还没设过应用密码：没有可锁的东西，也别把正在填的密码步刷掉
         locking=true;
-        /* 锁定前把未提交草稿交给服务端暂存（内存、锁定态不可读），解锁后自动取回 */
-        try{ const d=window.jiadiGetDraft?.(); if(d) await request('/api/draft',{method:'PUT',body:{draft:d}}); }catch{}
+        /* 先刷一次 lastActive 并立即落草稿（含取消防抖），再上锁；服务端允许锁定态 PUT 草稿 */
+        try{ lastPing=0; touchServer(); }catch{}
+        clearTimeout(draftTimer);
+        let draftOk=true;
+        try{ const d=window.jiadiGetDraft?.(); if(d) await request('/api/draft',{method:'PUT',body:{draft:d}}); }
+        catch(e){ draftOk=false; try{ localStorage.setItem('jiadi.draftWarn','1'); }catch{} }
         try{await request('/api/lock',{method:'POST',body:{}});}
         catch(e){try{localStorage.setItem('jiadi.lockPending','1');}catch{}}   // 没锁成也要在下次加载时补上
+        if(!draftOk) try{ localStorage.setItem('jiadi.draftWarn','1'); }catch{}
         location.reload();
       }
       let deferrals=0;
       function armIdle(reset){
-        if(reset===true)deferrals=0;            // 只有真人操作才清零顺延计数
+        if(reset===true){ deferrals=0; touchServer(); }            // 只有真人操作才清零顺延计数
         clearTimeout(idleTimer);
         idleTimer=setTimeout(()=>{
           /* 有未提交输入时顺延，但最多顺延 2 次（累计 3 倍空闲时长），否则停在盘点页会永不锁定 */
@@ -188,6 +232,12 @@ window.JIADI_SCRIPT_OK=true;   // 供页面判断脚本真的加载了（缺尾�
       }
       ['mousedown','keydown','touchstart','wheel','scroll'].forEach(ev=>addEventListener(ev,()=>armIdle(true),{passive:true}));
       armIdle(true);
+      try{
+        if(localStorage.getItem('jiadi.draftWarn')){
+          localStorage.removeItem('jiadi.draftWarn');
+          setTimeout(()=>window.jiadiToast?.('上次锁定前草稿未能保存，请重新录入盘点'),800);
+        }
+      }catch{}
     }
     function statusText(text){window.jiadiStatus?.(text);}
     const status=await request('/api/session',{auth:false});
@@ -201,7 +251,7 @@ window.JIADI_SCRIPT_OK=true;   // 供页面判断脚本真的加载了（缺尾�
       await enter();return;
     }
     const setup=!status.initialized;
-    screen(setup?'建立共享账本':'打开共享账本',setup?'设置应用密码（4–8 位，含字母和数字）。打开账本、空闲 15 分钟后重新解锁、以及加密导出都需要它。':'请输入应用密码。',setup?[['password','应用密码（4–8 位，含字母和数字）'],['confirm','再输入一次']]:[['password','应用密码']],setup?'创建并进入':'解锁',async({password,confirm})=>{
+    screen(setup?'建立共享账本':'打开共享账本',setup?'设置应用密码（至少 6 位，含字母和数字）。打开账本、空闲 15 分钟后重新解锁、以及加密导出都需要它。':'请输入应用密码。',setup?[['password','应用密码（至少 6 位，含字母和数字）'],['confirm','再输入一次']]:[['password','应用密码']],setup?'创建并进入':'解锁',async({password,confirm})=>{
       if(setup&&password!==confirm)throw new Error('两次输入的密码不一致');
       await request(setup?'/api/setup':'/api/login',{method:'POST',body:{password},auth:false});await enter();
     });
