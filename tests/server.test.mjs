@@ -263,7 +263,7 @@ test('early rejections drain the request body so large uploads get the real erro
 });
 
 test('an app password collected by the install wizard is turned into a vault once, then the seed is deleted',async t=>{
-  /* 安装向导把 wizard_app_password 交给 cmd/install_callback，它只写 data/.pwseed（0600）。
+  /* 兼容路径：旧安装回调 / 命令行把明文密码写进 data/.pwseed（0600）。
      服务端首次启动要：生成加盐哈希 → 落盘 → 删除 seed（不留明文）。 */
   const dataDir=await mkdtemp(join(tmpdir(),'jiadi-seed-'));
   let app=null;

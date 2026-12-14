@@ -221,9 +221,9 @@ export async function createLedgerApp({
   const notifyTimer=setInterval(()=>{ runScheduledNotify().catch(e=>console.error('[提醒推送] '+((e&&e.message)||e))); },notifyTickMs);
   notifyTimer.unref?.();
 
-  /* 安装向导填了应用密码时，cmd/install_callback 只把密码写进 data/.pwseed（0600）。
-     加盐哈希始终由这里生成（makeVault），保证哈希参数只有一份实现；seed 用完立即删除，
-     不在磁盘上长期保留明文密码。已存在 vault 或密码不合规时也删掉 seed，避免残留。 */
+  /* 兼容旧调用：若 cmd/install_callback（或命令行/旧版向导）把明文密码写进 data/.pwseed（0600），
+     这里生成加盐哈希并落盘；seed 用完立即删除，不在磁盘上长期保留明文密码。
+     安装向导本身已不再收集密码。账本已有 vault 时一律忽略 seed、保留原密码，绝不覆盖。 */
   {
     const seedPath=join(dataDir,'.pwseed');
     let raw=null,readErr=null;
