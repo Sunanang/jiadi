@@ -239,20 +239,17 @@ export async function createLedgerApp({
     if(raw!==null){
       try{
         const password=String(raw).trim();
-        /* 以安装向导为准：向导里填的应用密码就是账本密码，一律让它生效。
-           校验口径与 fnos/cmd/install_callback 保持一致（4–8 位字母数字，且含字母和数字），
-           不套用应用内改密的 pinRule（≥6），否则 4–5 位这类向导允许的密码会被无声丢弃。 */
+        /* 已经设置过应用密码（账本里有 vault）：升级 / 重装一律保留原密码，
+           绝不用安装向导里的值覆盖——否则每次升级都会把用户锁在门外。
+           只有全新安装（还没有 vault）才用向导里的密码。校验口径与 install_callback 一致（4–8 位）。 */
         const seedRule=/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{4,8}$/;
         if(!seedRule.test(password)){
           console.log('[jiadi] 安装向导里的应用密码格式不符，已忽略；可在应用内设置');
-        }else if(disk.vault&&await matches(password,disk.vault)){
-          console.log('[jiadi] 安装向导里的应用密码与现有密码一致，无需改动');
+        }else if(disk.vault){
+          console.log('[jiadi] 账本已设置应用密码：升级保持原密码不变，已忽略安装向导里的密码');
         }else{
-          /* 全新安装：首次打开直接用向导密码解锁。
-             升级 / 保留数据重装：旧账本连同旧密码还在，以向导密码为准覆盖密码位，账本内容一个字都不动。 */
-          const upgrading=!!disk.vault;
           await persist({...disk,vault:await makeVault(password)});
-          console.log(upgrading?'[jiadi] 已按安装向导更新应用密码（数据被保留、账本内容未改动；旧密码已失效）':'[jiadi] 已按安装向导设置应用密码（首次打开时直接用它解锁）');
+          console.log('[jiadi] 已按安装向导设置应用密码（首次打开时直接用它解锁）');
         }
       }catch(e){ console.error('[jiadi] 向导密码落地失败：'+((e&&e.message)||e)); }
       finally{ try{await unlink(seedPath);}catch(_){} }
