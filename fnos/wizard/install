@@ -9,15 +9,15 @@
       {
         "type": "password",
         "field": "wizard_app_password",
-        "label": "应用密码（4–8 位，且同时包含字母和数字）",
+        "label": "应用密码（至少 6 位，且同时包含字母和数字）",
         "rules": [
           {
             "required": true,
-            "message": "应用密码必填：4–8 位，且同时包含字母和数字"
+            "message": "应用密码必填：至少 6 位，且同时包含字母和数字"
           },
           {
-            "pattern": "^[A-Za-z0-9]{4,8}$",
-            "message": "4–8 位，且同时包含字母和数字"
+            "pattern": "^[A-Za-z0-9]{6,}$",
+            "message": "至少 6 位，且同时包含字母和数字"
           }
         ]
       },
@@ -31,8 +31,8 @@
             "message": "请再输一次应用密码"
           },
           {
-            "pattern": "^[A-Za-z0-9]{4,8}$",
-            "message": "4–8 位，且同时包含字母和数字"
+            "pattern": "^[A-Za-z0-9]{6,}$",
+            "message": "至少 6 位，且同时包含字母和数字"
           }
         ]
       }
